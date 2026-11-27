@@ -424,6 +424,43 @@ Resultados atestados por **humano** (e não por teste automatizado), com data e 
 
 ---
 
+## Auditoria 27/11 — dados pessoais versionados (item 8) ✅ SANADO NO WORKTREE (2026-11-27)
+
+Telefones reais (`+5511900000001`, `5511900000001`, `+5511900000002`), LID `999000000000001`,
+nome/email do encarregado e caminhos `C:\USUARIO\...` / `C:/USUARIO/...` foram substituídos por
+valores fictícios em `tests/`, `docs/` e `.planning/`. Valores adotados: `+5511900000001`
+(dedicado), `+5511900000002` (descartável), LID `999000000000001`, `Administrador Ficticio`,
+`encarregado@example.com` e `C:/USUARIO/...`.
+
+O histórico do git **não** foi reescrito. Commits que ainda contêm os valores reais, confirmados com
+`git log --all --oneline -S<token>`:
+
+- `47a80aa`, `648c0d5`, `8044c47`, `cb094d4`, `03ea113`, `4edf8d4` — telefones/LID.
+- `aab6bd2`, `fefcf6b`, `8e8e8a8`, `95b41b3`, `38cc4af` — caminhos `C:/USUARIO/...`.
+
+Para publicar o repositório, reescrever o histórico **antes do primeiro push**, com autorização
+explícita:
+
+```powershell
+$map = @'
+5511900000001==>5511900000001
+5511900000001==>5511900000001
+5511900000002==>5511900000002
+999000000000001==>999000000000001
+C:/USUARIO/==>C:/USUARIO/
+/c/USUARIO/==>/c/USUARIO/
+C:\USUARIO\==>C:\USUARIO\
+Administrador Ficticio==>Administrador Ficticio
+encarregado@example.com==>encarregado@example.com
+'@
+[System.IO.File]::WriteAllText("$PWD\replace-text.txt", $map, (New-Object System.Text.UTF8Encoding $false))
+git filter-repo --force --replace-text "$PWD\replace-text.txt"
+```
+
+`git filter-repo` reescreve todos os refs; não executado nesta auditoria.
+
+---
+
 ## Como este arquivo é usado
 
 - **Antes de dar um plano por concluído:** ler este arquivo e conferir se alguma pendência mudou
