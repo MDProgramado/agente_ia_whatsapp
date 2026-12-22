@@ -74,8 +74,8 @@ no código e a função não tem memória. Detalhe em `docs/08-adr/014-scheduler
 | **RN-027** | A IA deve **quebrar mensagens longas** em várias mensagens curtas. | R-067 |
 | **RN-028** | A IA deve **simular digitação** antes de enviar. | R-067 |
 | **RN-029** | A IA deve aplicar **delays aleatórios** entre mensagens (3–12 segundos). | R-067 |
-| **RN-030** | A IA **não deve se identificar como IA, bot ou assistente virtual** espontaneamente. | R-055, AR-006 |
-| **RN-031** | Se o lead perguntar diretamente se é bot, a IA deve ficar em **silêncio total** e acionar handoff. | R-056, R-057 |
+| **RN-030** | Na primeira mensagem automática da conversa, o bot **se apresenta como assistente automático** e oferece uma pessoa. Nunca afirma ser humano. *(revisado em 22/12/2026)* | R-055, AR-006 |
+| **RN-031** | Se o lead perguntar se é bot, o bot **confirma**, avisa que uma pessoa continua e aciona o handoff. Se responder "PESSOA", o handoff é imediato. *(revisado em 22/12/2026)* | R-056, R-057 |
 | **RN-032** | A IA deve **evitar emojis em excesso** (máx. 1–2 por conversa). | R-067 |
 
 ---
@@ -118,7 +118,7 @@ no código e a função não tem memória. Detalhe em `docs/08-adr/014-scheduler
 | **RN-050** | Handoff é acionado quando o lead envia **mídia** (áudio, imagem, PDF, vídeo). | R-038 |
 | **RN-051** | Handoff é acionado quando há **dúvida técnica complexa**. | R-065 |
 | **RN-052** | Após o handoff, a automação é **pausada** para aquele lead. | R-014, AR-010 |
-| **RN-053** | Em casos de **suspeita de bot**, **irritação** e **ameaça**, a IA fica em **silêncio total** até o Admin assumir. | R-057, R-066 |
+| **RN-053** | Em casos de **suspeita de bot**, **irritação** e **ameaça**, a IA fica em **silêncio total** até o Admin assumir. Na suspeita de bot, a única mensagem é a confirmação do RN-031. | R-057, R-066 |
 | **RN-054** | Após o Admin assumir, o bot entra em **modo copiloto** — sugere respostas, nunca envia sozinho. | R-014 |
 | **RN-055** | O Admin tem **total autonomia** para aceitar, editar, ignorar ou enviar as sugestões. | R-014 |
 | **RN-056** | O bot só volta ao modo automático quando o Admin **devolver explicitamente**. | R-014, R-034 |
