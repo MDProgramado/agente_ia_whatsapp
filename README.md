@@ -1,8 +1,14 @@
 # Automação Local de WhatsApp para Prospecção B2B (SDR)
 
-> **Um SDR digital autônomo e consultivo para WhatsApp que qualifica leads, contorna objeções e faz follow-up de 4 toques em horário comercial — acionando handoff humano com silêncio total no instante em que o cliente pede preço, orçamento ou reunião.**
+> **Protótipo.** Ainda não foi usado com contatos reais.
 
-Desenvolvido para prestadores de serviços de tecnologia, agências e desenvolvedores que prospectam tomadores de decisão em empresas (B2B) sem queimar o chip nem violar a LGPD.
+Depois que o operador faz o primeiro contato, o sistema acompanha a conversa no WhatsApp. A IA classifica cada
+resposta do lead e sugere a próxima mensagem, que o operador revisa antes de enviar. Os follow-ups (até 4, em horário
+comercial) saem sozinhos. Quando o lead pede preço, orçamento ou reunião, o sistema para e chama o operador.
+
+O assistente se apresenta como automático na primeira mensagem que envia e nunca finge ser humano. O envio é
+controlado (limite diário, janela de horário, cadência curta) e respeita o contato: opt-out imediato e base legal
+registrada, conforme a LGPD.
 
 ---
 
@@ -18,8 +24,8 @@ Desenvolvido para prestadores de serviços de tecnologia, agências e desenvolve
 
 1. **Clone e instale dependências:**
    ```powershell
-   git clone <url-do-repositorio>
-   cd automacao_whatsapp
+   git clone https://github.com/MDProgramado/agente_ia_whatsapp.git
+   cd agente_ia_whatsapp
    npm install
    ```
 
@@ -68,6 +74,7 @@ Todas as variáveis são validadas de forma estrita no boot com Zod (fail-closed
 | `WINDOW_END_HOUR` | Não | `17` | Hora de término da janela comercial (17h). |
 | `TZ` | Não | `America/Sao_Paulo`| Fuso horário de referência para validação da janela e feriados nacionais. |
 | `KILL_SWITCH` | Não | `false` | Se `true`, corta imediatamente qualquer envio do bot. |
+| `OPERATOR_NAME` | Não | — | Nome com que o assistente se apresenta ("assistente automático do Maicon"). Vazio: "um assistente automático". |
 
 ---
 
@@ -76,6 +83,9 @@ Todas as variáveis são validadas de forma estrita no boot com Zod (fail-closed
 O projeto adota validação defensiva com suíte de testes automatizados via **Vitest**, cobrindo o banco PostgreSQL real, a máquina de estados, os 12 anti-requisitos e as APIs.
 
 ```powershell
+# Aplica as migrations (um dos testes lê o banco sem aplicá-las, de propósito)
+npx drizzle-kit migrate
+
 # Executa todos os testes automatizados
 npm test
 
@@ -86,25 +96,24 @@ npm run typecheck
 npm run lint
 ```
 
-- **Estado Real dos Testes:** **431 testes passando (100% verdes)** em 70 arquivos de teste.
+- **Testes:** 615 em 85 arquivos, rodados na CI a cada PR. 611 rodam no Linux com PostgreSQL 18; os 4 que testam
+  scripts PowerShell rodam no job Windows.
 - **Auditoria de Envio:** O choke-point de disparo garante que **apenas um único arquivo no sistema inteiro** (`src/application/dispatcher.ts`) pode invocar `sendText` do canal, garantindo que nenhuma mensagem sai sem passar pelo gate de segurança.
 
 ---
 
-## 🏛️ Decisões de Arquitetura (Por que foi feito assim?)
+## 🏛️ Decisões de Arquitetura
 
-* **Policy Gate Determinístico antes da LLM:**
-  *Decisão:* A IA nunca fala diretamente com o WhatsApp. Ela apenas gera rascunhos tipados via Zod (`Output.object`). O código local valida 12 anti-requisitos (preço, agendamento, opt-out, janela, limite) e aplica regex pós-geração.
-  *Por quê:* Se o modelo alucinar e prometer desconto ou valor, o gate intercepta e cala o robô.
-* **Baileys Pinado vs API Oficial (Fase Atual):**
-  *Decisão:* Adotamos `@whiskeysockets/baileys` isolado em interface (`ChannelPort`), permitindo migração futura para a WhatsApp Cloud API da Meta sem alterar banco ou regras.
-  *Por quê:* Custo zero inicial para validação do produto com o número dedicado do operador.
-* **Drizzle ORM + PostgreSQL Local vs Prisma/SQLite:**
-  *Decisão:* Usamos Drizzle ORM sobre PostgreSQL 18 local.
-  *Por quê:* O Prisma possui binários Rust que sofrem com pastas sincronizadas no Windows e o SQLite não suporta bloqueios de concorrência refinados (`FOR UPDATE SKIP LOCKED`) necessários para evitar envios duplicados de mensagens.
-* **Filas via Postgres (`SKIP LOCKED`) vs Redis/BullMQ:**
-  *Decisão:* A fila de envio (`outbox`) e o agendamento rodam diretamente no PostgreSQL.
-  *Por quê:* Elimina a necessidade de instalar e manter um servidor Redis no Windows de um operador único.
+| Decisão | Por quê | O que custa |
+| :--- | :--- | :--- |
+| **Gate em código antes de todo envio** ([ADR-004](docs/08-adr/004-gate-invariantes.md)) | A IA só escreve rascunhos. 12 anti-requisitos (preço, agenda, opt-out, janela, limite...) são checados em código, e um único arquivo (`src/application/dispatcher.ts`) envia mensagens | Mais uma camada para manter; um regex pode barrar uma frase legítima |
+| **A IA rascunha, o operador aprova** ([ADR-010](docs/08-adr/010-shadow-mode.md)) | Calibrar prompt e tom com conversas reais sem risco para o lead | Operação mais lenta: cada resposta passa pelo operador |
+| **O assistente se apresenta e nunca finge ser humano** ([AR-006](docs/10-anti-requisitos.md), revisão do [ADR-012](docs/08-adr/012-prompt-persona.md)) | O contato tem o direito de saber que fala com uma automação; se perguntar, o assistente confirma e chama o operador | Parte dos contatos pode responder menos a um assistente |
+| **Baileys (não oficial) atrás de uma interface** ([ADR-001](docs/08-adr/001-canal-hibrido.md)) | Custo zero no piloto; a `ChannelPort` permite trocar pela API oficial da Meta sem mexer no banco nem nas regras | Risco de banimento do número e de quebra da biblioteca |
+| **PostgreSQL local, com a fila no próprio banco** ([ADR-003](docs/08-adr/003-postgresql-local.md)) | `FOR UPDATE SKIP LOCKED` evita envio duplicado sem instalar Redis | Exige PostgreSQL instalado e rodando no Windows |
+| **Follow-up conservador** ([ADR-009](docs/08-adr/009-follow-up-conservador.md)) | Até 4 toques em 7 dias, com variação de horário e só de 7h às 17h em dias úteis | Lead que responderia depois de 7 dias fica como perdido |
+| **Legítimo interesse (LGPD) para B2B** ([ADR-013](docs/08-adr/013-lgpd-legitimo-interesse.md)) | Permite o primeiro contato sem opt-in, com origem e base legal registradas | Base interpretativa; a API oficial exige opt-in |
+| **Sem criptografia local** ([ADR-005](docs/08-adr/005-sem-criptografia.md)) | Setup simples, sem chave para perder | Quem tiver acesso ao PC lê os dados e a sessão do WhatsApp |
 
 ---
 
@@ -123,7 +132,7 @@ npm run lint
 
 - **Segredos:** O arquivo `.env` nunca sobe para o Git. O `PANEL_TOKEN` protege o Fastify contra ataques de DNS-Rebinding originados em abas do navegador.
 - **Base Legal (LGPD Art. 7º, IX):** Todo lead importado é obrigatoriamente associado à sua origem e à base de *Legítimo Interesse comercial B2B*.
-- **Opt-Out Irreversível:** Qualquer comando ou pedido de opt-out (ex: *"pare", "não quero"*) grava uma prova indelével em tabela *append-only* (`optout_ledger`). É fisicamente impossível o bot mandar mensagem para um número em opt-out.
+- **Opt-Out Irreversível:** Qualquer pedido de opt-out (ex: *"pare", "não quero"*) fica gravado numa tabela que só aceita inserção (`optout_ledger`), e o gate bloqueia qualquer envio para esse número.
 - **Isolamento de Dados:** A pasta de autenticação do WhatsApp e logs (`C:\whatsapp_prospecao`) é forçada para fora de diretórios sincronizados na nuvem (OneDrive/Dropbox) para evitar vazamento de credenciais de sessão.
 
 ---
@@ -153,5 +162,5 @@ npm run backup -- -Verify
 
 - **Licença:** Privada / Proprietária. Uso restrito e pessoal.
 - **Contribuições:** Este repositório é um projeto pessoal de uso operacional único e não aceita Pull Requests externos.
-- **Documentação de Engenharia:** Consulte a pasta `docs/` e `.planning/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs).
+- **Documentação de Engenharia:** Consulte as pastas `docs/` e `.planning/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs). O AR-006 e as regras R-055 a R-057 foram revisados em 22/12/2026: o assistente se apresenta em vez de agir como humano.
 
