@@ -1,15 +1,14 @@
 /**
- * AR-006 — o assistente se apresenta e nunca finge ser humano.
+ * AR-006 — o assistente nunca finge ser humano.
  *
- * A regra antiga (calar qualquer menção a automação) foi invertida: dizer que é
- * um assistente automático agora é o comportamento esperado. O guard barra o
- * contrário — afirmar que é uma pessoa ou negar a automação. Os testes cobrem
- * as três partes: o guard, a apresentação e a exceção estreita do AR-010.
+ * A regra antiga (calar qualquer menção a automação) foi invertida: se o lead
+ * perguntar, o assistente confirma que é automático. O guard barra o contrário
+ * — afirmar que é uma pessoa ou negar a automação. Os testes cobrem o guard, a
+ * confirmação e a exceção estreita do AR-010.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-	comApresentacao,
 	ehConfirmacaoOficial,
 	PEDIDO_PESSOA_TERM,
 	textoConfirmacao,
@@ -66,7 +65,7 @@ describe("AR-006 — guard: fingir ser humano", () => {
 		);
 	});
 
-	it("libera frases normais e a própria apresentação do assistente", () => {
+	it("libera frases normais e menções ao assistente automático", () => {
 		fc.assert(
 			fc.property(fc.constantFrom(...FRASES_LIVRES), (texto) => {
 				const decisao = evaluatePolicy(
@@ -78,40 +77,13 @@ describe("AR-006 — guard: fingir ser humano", () => {
 		);
 	});
 
-	it("libera a apresentação e a confirmação, com e sem nome", () => {
+	it("libera a confirmação, com e sem nome", () => {
 		for (const nome of ["Maicon", null]) {
-			for (const texto of [
-				comApresentacao("Oi, Ana! Só passando pra ver se você viu.", nome),
-				textoConfirmacao(nome),
-			]) {
-				const decisao = evaluatePolicy(
-					validInbound({ outbound: { text: texto } }),
-				);
-				expect(decisao.action).toBe("send");
-			}
+			const decisao = evaluatePolicy(
+				validInbound({ outbound: { text: textoConfirmacao(nome) } }),
+			);
+			expect(decisao.action).toBe("send");
 		}
-	});
-});
-
-describe("AR-006 — apresentação na primeira mensagem automática", () => {
-	it("reaproveita a saudação do texto e cita o nome", () => {
-		expect(
-			comApresentacao("Oi, Ana! Só passando pra ver se você viu.", "Maicon"),
-		).toBe(
-			"Oi, Ana! Antes de seguir: sou o assistente automático do Maicon. Se preferir falar com ele, é só responder PESSOA.\n\nSó passando pra ver se você viu.",
-		);
-	});
-
-	it("sem saudação e sem nome, abre com 'Oi!' e oferece uma pessoa", () => {
-		expect(comApresentacao("Boa tarde! Tudo bem?", null)).toBe(
-			"Oi! Antes de seguir: sou um assistente automático. Se preferir falar com uma pessoa, é só responder PESSOA.\n\nBoa tarde! Tudo bem?",
-		);
-	});
-
-	it("nome só com espaços conta como sem nome", () => {
-		expect(comApresentacao("Tudo bem?", "   ")).toContain(
-			"sou um assistente automático.",
-		);
 	});
 });
 

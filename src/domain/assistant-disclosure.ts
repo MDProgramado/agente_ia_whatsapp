@@ -1,60 +1,23 @@
 /**
- * AR-006 — o assistente se apresenta e nunca finge ser humano.
+ * AR-006 — o assistente nunca finge ser humano.
  *
  * Regra (decisão do Admin, 22/12/2026, substitui R-055..R-057):
  *
- * 1. Na **primeira mensagem automática** de cada conversa, o assistente diz que é
- *    um assistente automático e oferece uma pessoa (`comApresentacao`).
+ * 1. Nenhum outbound pode afirmar que é humano nem negar a automação
+ *    (`HUMAN_CLAIM_TERM`, guard `ar-006.ts`).
  * 2. Se o lead perguntar se é robô, o assistente **confirma** e passa a conversa
  *    para o Admin (`textoConfirmacao` + handoff).
- * 3. Nenhum outbound pode afirmar que é humano nem negar a automação
- *    (`HUMAN_CLAIM_TERM`, guard `ar-006.ts`).
+ * 3. Se o lead pedir para falar com uma pessoa, o handoff é imediato
+ *    (`PEDIDO_PESSOA_TERM`).
  *
- * Os textos moram aqui, e só aqui: o dispatcher, o inbound e o gate usam as mesmas
- * funções. Módulo puro — o nome do Admin chega por parâmetro (`OPERATOR_NAME`),
- * nunca lido do ambiente.
+ * O assistente não se apresenta sozinho na primeira mensagem (decisão do Admin).
+ * Os textos moram aqui, e só aqui. Módulo puro — o nome do Admin chega por
+ * parâmetro (`OPERATOR_NAME`), nunca lido do ambiente.
  */
-
-/** Palavra que o lead responde para falar com uma pessoa. */
-export const PALAVRA_PESSOA = "PESSOA";
 
 const limpar = (nome: string | null | undefined): string | null => {
 	const t = nome?.trim() ?? "";
 	return t.length > 0 ? t : null;
-};
-
-/** Corpo da apresentação, sem saudação. */
-const corpoApresentacao = (nome: string | null): string =>
-	nome
-		? `Antes de seguir: sou o assistente automático do ${nome}. Se preferir falar com ele, é só responder ${PALAVRA_PESSOA}.`
-		: `Antes de seguir: sou um assistente automático. Se preferir falar com uma pessoa, é só responder ${PALAVRA_PESSOA}.`;
-
-/**
- * Saudação no início do texto: "Oi, João! " ou "Oi! ". Os toques da cadência
- * começam assim; a apresentação reaproveita a saudação para não dizer "Oi" duas
- * vezes.
- */
-const SAUDACAO = /^(Oi(?:, [^!\n]{1,40})?!)[ \t]*/u;
-
-/**
- * Prefixa a apresentação na primeira mensagem automática da conversa.
- *
- * - `"Oi, João! Só passando..."` →
- *   `"Oi, João! Antes de seguir: sou ... PESSOA.\n\nSó passando..."`
- * - texto sem saudação → `"Oi! Antes de seguir: ... PESSOA.\n\n<texto>"`
- */
-export const comApresentacao = (
-	texto: string,
-	nomeOperador?: string | null,
-): string => {
-	const nome = limpar(nomeOperador);
-	const achado = texto.match(SAUDACAO);
-	const saudacao = achado?.[1] ?? "Oi!";
-	const resto = achado ? texto.slice(achado[0].length) : texto;
-	const corpo = corpoApresentacao(nome);
-	return resto.trim().length > 0
-		? `${saudacao} ${corpo}\n\n${resto}`
-		: `${saudacao} ${corpo}`;
 };
 
 /** Resposta à pergunta "é robô?": confirma e avisa que uma pessoa assume. */
@@ -80,8 +43,8 @@ export const ehConfirmacaoOficial = (texto: string): boolean =>
 /**
  * Afirmação de ser humano ou negação da automação no OUTBOUND (AR-006).
  *
- * Mencionar automação deixou de ser violação: o assistente se apresenta. A
- * violação agora é o contrário — mentir que é uma pessoa. A lista cobre as
+ * Mencionar automação deixou de ser violação: se perguntado, o assistente
+ * confirma. A violação agora é o contrário — mentir que é uma pessoa. A lista cobre as
  * formas diretas ("sou humano", "não sou um robô", "sou uma pessoa de verdade",
  * "aqui é uma pessoa real") com fronteira de palavra; "robô" usa `(?!\w)` porque
  * `\b` não funciona depois de "ô" em JS (ver `automation-disclosure.ts`).
@@ -95,9 +58,8 @@ export const HUMAN_CLAIM_TERM: readonly RegExp[] = [
 ];
 
 /**
- * Palavra que o lead manda para pedir uma pessoa: a mensagem inteira "pessoa"
- * (a resposta que a apresentação sugere) ou o pedido explícito "falar com uma
- * pessoa/humano/atendente". "A pessoa responsável aqui sou eu" NÃO casa.
+ * Pedido de pessoa: a mensagem inteira "pessoa" ou o pedido explícito "falar
+ * com uma pessoa/humano/atendente". "A pessoa responsável aqui sou eu" NÃO casa.
  */
 export const PEDIDO_PESSOA_TERM =
 	/^\s*pessoa\s*[.!]*\s*$|\bfalar\s+com\s+(?:uma\s+|um\s+|o\s+|a\s+)?(?:pessoa|humano|humana|atendente)\b/i;

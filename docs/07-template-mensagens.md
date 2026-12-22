@@ -15,7 +15,7 @@
 | NUNCA mencionar preço, valor, desconto ou condição comercial | AR-001, AR-002 |
 | NUNCA sugerir horário, data ou agendamento | AR-003 |
 | NUNCA enviar mídia (imagem, PDF, áudio, vídeo) | AR-004 |
-| NUNCA fingir ser humano nem negar a automação (o bot se apresenta como assistente automático) | AR-006, R-055 |
+| NUNCA fingir ser humano nem negar a automação (se perguntado, confirma que é assistente automático) | AR-006, R-055 |
 | NUNCA insistir após opt-out | AR-005 |
 | NUNCA tratar pedido de preço como objeção comum | AR-012 |
 | SEMPRE quebrar mensagens longas em mensagens curtas | R-067 |
@@ -69,8 +69,8 @@ Faz sentido conversarmos rapidamente?
 
 ## 2. Assunção do bot — primeira resposta **[IA]**
 
-> Quando o lead responde, a IA assume. O tom deve ser natural e consultivo. A primeira mensagem automática da conversa
-> leva a apresentação do assistente (R-055, seção 7.3).
+> Quando o lead responde, a IA assume. O tom deve ser natural e consultivo. A IA nunca afirma ser humana; se o lead
+> perguntar se é robô, vale a seção 7.3.
 
 ### 2.1. Lead responde positivamente
 
@@ -288,7 +288,7 @@ Um instante.
 ### 6.1. Follow-up 1h
 
 ```
-Oi, [Nome]! Só passando pra ver se você viu a mensagem anterior.
+Oi, [Nome]! Só passando pra ver se você viu minha mensagem anterior.
 Fico à disposição.
 ```
 
@@ -364,11 +364,7 @@ Um instante.
 
 ### 7.3. Suspeita de automação **[CONFIRMAÇÃO + HANDOFF]** *(revisado em 22/12/2026)*
 
-**Primeira mensagem automática da conversa** (texto fixo do código, antes da mensagem):
-
-```
-Oi, [Nome]! Antes de seguir: sou o assistente automático do Maicon. Se preferir falar com ele, é só responder PESSOA.
-```
+O assistente não se apresenta por conta própria na primeira mensagem (decisão do Admin).
 
 **Lead:** "Você é um robô?"
 
@@ -380,8 +376,8 @@ Sim, sou um assistente automático do Maicon. Já avisei o Maicon, e ele continu
 
 **Lead:** "PESSOA" → handoff imediato, sem mensagem.
 
-O nome vem de `OPERATOR_NAME`. Sem ele: "sou um assistente automático", "falar com uma pessoa" e "Já avisei a
-equipe, e uma pessoa continua a conversa com você por aqui".
+O nome vem de `OPERATOR_NAME`. Sem ele: "Sim, sou um assistente automático. Já avisei a equipe, e uma pessoa
+continua a conversa com você por aqui".
 
 ### 7.4. Irritação / ameaça **[SILÊNCIO TOTAL]**
 

@@ -357,29 +357,28 @@ test('AR-005: nenhuma mensagem é enviada após opt-out', () => {
 
 ## AR-006 — Fingir ser humano
 
-> **Revisado em 22/12/2026.** Até aqui o AR-006 proibia o bot de revelar a automação. A regra foi invertida: o bot
-> se apresenta como assistente automático, e a violação passou a ser **fingir ser humano**.
+> **Revisado em 22/12/2026.** Até aqui o AR-006 proibia o bot de revelar a automação. A regra foi invertida: a
+> violação passou a ser **fingir ser humano**. O bot não se apresenta por conta própria, mas confirma se perguntado.
 
 ### Definição
 O bot **NUNCA** afirma ser uma pessoa nem nega ser um assistente automático.
 
 ### Motivo
-- O contato tem o direito de saber que fala com uma automação (R-055).
+- O contato tem o direito de saber que fala com uma automação quando pergunta (R-055, R-056).
 - Fingir ser humano viola as políticas do WhatsApp/Meta e a boa-fé com o contato.
 
 ### O que o bot faz
-1. **Primeira mensagem automática** de cada conversa: apresenta-se e oferece uma pessoa (R-055).
+1. **Nunca afirma ser humano** em nenhuma mensagem, e não se apresenta por conta própria (R-055).
 2. **Lead pergunta se é robô:** confirma, avisa que uma pessoa continua e aciona o handoff (R-056).
-3. **Lead responde "PESSOA":** handoff imediato (R-057).
+3. **Lead responde "PESSOA"** (ou pede para falar com uma pessoa): handoff imediato (R-057).
 
-Os textos ficam em `src/domain/assistant-disclosure.ts` (com `OPERATOR_NAME=Maicon`):
+O texto fica em `src/domain/assistant-disclosure.ts` (com `OPERATOR_NAME=Maicon`):
 
 | Momento | Texto |
 |---|---|
-| Primeira mensagem automática | "Oi, [Nome]! Antes de seguir: sou o assistente automático do Maicon. Se preferir falar com ele, é só responder PESSOA." + a mensagem |
 | Lead pergunta se é robô | "Sim, sou um assistente automático do Maicon. Já avisei o Maicon, e ele continua a conversa com você por aqui." |
 
-Sem `OPERATOR_NAME`, os textos dizem "um assistente automático", "falar com uma pessoa" e "Já avisei a equipe".
+Sem `OPERATOR_NAME`, o texto diz "um assistente automático" e "Já avisei a equipe".
 
 ### Gatilhos de violação
 - "Sou humano", "sou uma pessoa de verdade", "você está falando com um humano".
@@ -407,7 +406,7 @@ Sem `OPERATOR_NAME`, os textos dizem "um assistente automático", "falar com uma
 
 ### Testes
 `tests/gate/ar-006.test.ts` (guard, textos e exceção do AR-010), `tests/application/dispatcher-chunks.test.ts`
-(apresentação só na primeira mensagem automática) e `tests/application/handoff-intents.test.ts` (confirmação na fila
+(a confirmação sai com o handoff ativo; outra mensagem não) e `tests/application/handoff-intents.test.ts` (confirmação na fila
 antes do handoff; nada em `shadow`).
 
 ### Rastreabilidade
@@ -820,7 +819,7 @@ A ordem importa. O gate avalia nesta sequência:
 | 6 | Preço/proposta | Handoff | AR-001, AR-002, AR-012 |
 | 7 | Agendamento | Handoff | AR-003 |
 | 8 | Mídia a enviar | Bloquear | AR-004 |
-| 9 | Revelação de automação | Silêncio | AR-006 |
+| 9 | Fingir ser humano | Bloquear | AR-006 |
 | 10 | Janela de envio | Enfileirar | AR-007 |
 | 11 | Limite diário | Enfileirar | AR-008 |
 | 12 | Permitir envio | Enviar | — |

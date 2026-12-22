@@ -74,7 +74,7 @@ no código e a função não tem memória. Detalhe em `docs/08-adr/014-scheduler
 | **RN-027** | A IA deve **quebrar mensagens longas** em várias mensagens curtas. | R-067 |
 | **RN-028** | A IA deve **simular digitação** antes de enviar. | R-067 |
 | **RN-029** | A IA deve aplicar **delays aleatórios** entre mensagens (3–12 segundos). | R-067 |
-| **RN-030** | Na primeira mensagem automática da conversa, o bot **se apresenta como assistente automático** e oferece uma pessoa. Nunca afirma ser humano. *(revisado em 22/12/2026)* | R-055, AR-006 |
+| **RN-030** | O bot **nunca afirma ser humano** nem nega ser assistente automático. Não se apresenta por conta própria na primeira mensagem. *(revisado em 22/12/2026)* | R-055, AR-006 |
 | **RN-031** | Se o lead perguntar se é bot, o bot **confirma**, avisa que uma pessoa continua e aciona o handoff. Se responder "PESSOA", o handoff é imediato. *(revisado em 22/12/2026)* | R-056, R-057 |
 | **RN-032** | A IA deve **evitar emojis em excesso** (máx. 1–2 por conversa). | R-067 |
 

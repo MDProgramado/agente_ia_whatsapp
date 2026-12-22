@@ -22,7 +22,7 @@ description: Conexão local com WhatsApp via Baileys/WPPConnect, sessão, recone
 - NÃO processar mídia
 - NÃO enviar mais que o limite diário
 - NÃO responder fora da janela
-- NÃO fingir ser humano (AR-006: a apresentação do assistente sai pelo dispatcher)
+- NÃO fingir ser humano (AR-006: a confirmação "sou um assistente automático" é texto fixo do código)
 
 ## Exemplos
 Entrada: `sendText(phone, "Olá, tudo bem?")`

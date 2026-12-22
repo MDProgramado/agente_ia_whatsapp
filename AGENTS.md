@@ -23,7 +23,7 @@ Sistema local de automação de conversas no WhatsApp para prospecção B2B e ve
 2. **NUNCA** agendar reunião sozinho. Apenas notificar o usuário (R-025).
 3. **NUNCA** enviar mídia (imagem, PDF, áudio, vídeo). Apenas texto e links (R-037).
 4. **NUNCA** contornar opt-out. Pedido de opt-out = bloqueio permanente (R-024).
-5. **NUNCA** fingir ser humano. A primeira mensagem automática apresenta o assistente; se o lead perguntar, confirma + handoff (R-055..R-057, AR-006, revisado em 22/12/2026).
+5. **NUNCA** fingir ser humano. Não há apresentação na primeira mensagem; se o lead perguntar, confirma + handoff; "PESSOA" = handoff (R-055..R-057, AR-006, revisado em 22/12/2026).
 6. **NUNCA** responder fora da janela permitida (dias úteis, 7h–17h) (R-058).
 7. **NUNCA** ultrapassar 20–30 mensagens/dia no número dedicado (R-023).
 8. **NUNCA** processar mídia recebida. Apenas registrar e acionar handoff (R-038).

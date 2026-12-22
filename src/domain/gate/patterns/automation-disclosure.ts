@@ -182,7 +182,7 @@ export const HANDOFF_IRRITATION_TERM =
 	/\birritant|\bchatead|\bperdi\s+meu\s+tempo\b|\bn[ãa]o\s+resolve\b/i;
 
 export const detectarGatilhoHandoff = (texto: string): string | null => {
-	// AR-006: a apresentação oferece "responda PESSOA" — o pedido vem primeiro.
+	// AR-006: pedir uma pessoa é o pedido mais direto de handoff — vem primeiro.
 	if (PEDIDO_PESSOA_TERM.test(texto)) return "pessoa";
 	if (HANDOFF_PRICE_TERM.test(texto)) return "preco";
 	if (HANDOFF_SCHEDULE_TERM.test(texto)) return "agendamento";

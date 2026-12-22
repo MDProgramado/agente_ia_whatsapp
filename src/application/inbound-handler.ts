@@ -288,7 +288,7 @@ const registrarMidiaRecebida = async (
  * Versões gravadas em `llm_runs`. Comparar qualidade entre revisões exige saber
  * sob qual template e qual política a corrida aconteceu (R-045/D-05).
  */
-// 02-02: AR-006 — o assistente se apresenta e nunca finge ser humano.
+// 02-02: AR-006 — o assistente confirma se perguntado e nunca finge ser humano.
 export const PROMPT_VERSION = "02-02";
 export const POLICY_VERSION = "02-02";
 
