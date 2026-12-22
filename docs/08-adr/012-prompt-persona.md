@@ -6,6 +6,18 @@
 - **Contexto:** Fase 2 — IA, Handoff e Shadow Mode
 - **Relacionado a:** R-008, R-009, R-010, R-011, R-055, R-056, R-057, R-041, R-042, R-051, R-052, AR-001 a AR-012
 
+> **Revisão de 22/12/2026 — a persona mudou.** A seção 2.1 abaixo descreve a decisão original (a IA fala como se fosse
+> o Admin e esconde a automação). Ela foi **substituída**:
+>
+> - A primeira mensagem automática de cada conversa apresenta o **assistente automático** e oferece uma pessoa.
+> - Se o lead perguntar se é robô, o bot confirma e passa a conversa para o Admin.
+> - O prompt diz à IA que ela é "o assistente automático de um consultor comercial" e proíbe afirmar ser humano.
+> - O AR-006 passou de "revelar automação" para "fingir ser humano".
+>
+> **Por quê:** fingir ser humano viola as políticas do WhatsApp/Meta e a boa-fé com o contato. **O que custa:** parte
+> dos contatos pode responder menos a um assistente do que a uma pessoa. Detalhes em `docs/10-anti-requisitos.md`
+> (AR-006).
+
 ---
 
 ## 1. Contexto
@@ -35,7 +47,7 @@ A escolha afeta diretamente a qualidade da conversa, o risco de banimento e a co
 
 ### 2.1. Persona
 
-A IA assume a persona do **próprio Admin** (R-055):
+*(Substituída em 22/12/2026 — ver a revisão no topo.)* A IA assume a persona do **próprio Admin** (R-055):
 
 - Fala como se fosse você.
 - Não menciona ser IA, bot, assistente virtual ou sistema automatizado.

@@ -146,17 +146,24 @@
 - **Regra:** Limites rígidos: NUNCA negociar valores, prometer prazos, oferecer descontos, enviar proposta ou confirmar agendamento.
 - **Risco:** ALTO — alucinação, promessas indevidas, irritação do lead.
 
+> **Revisado em 22/12/2026.** A versão anterior mandava o bot agir como humano e se calar se perguntassem. A regra
+> foi invertida: o contato tem o direito de saber que fala com uma automação.
+
 ### R-055 — Identidade do bot
-- **Descrição:** IA age como se fosse você (humano), sem revelar automação.
-- **Risco:** MUITO ALTO — pode violar políticas WhatsApp/Meta e LGPD.
+- **Descrição:** Na primeira mensagem automática de cada conversa, o bot se apresenta como **assistente automático**
+  (com o nome do Admin, se `OPERATOR_NAME` estiver definido) e oferece uma pessoa: "é só responder PESSOA".
+- **Regra:** O bot nunca afirma ser humano nem nega a automação (AR-006).
+- **Risco:** MUITO ALTO se violado — fingir ser humano viola as políticas do WhatsApp/Meta e a boa-fé com o contato.
 
 ### R-056 — Pergunta direta sobre automação
-- **Descrição:** Se lead perguntar se é bot/robô/IA → handoff imediato, você assume como humano.
-- **Regra:** IA não nega, não admite, não desvia sozinha.
+- **Descrição:** Se o lead perguntar se é bot/robô/IA, o bot **confirma** que é um assistente automático, avisa que
+  uma pessoa continua a conversa e aciona o handoff.
+- **Regra:** A confirmação é um texto fixo do código, nunca gerado pela IA.
 
-### R-057 — Silêncio total em suspeita de automação
-- **Descrição:** Quando lead pergunta se é bot → **silêncio total** até você assumir.
-- **Regra:** Nenhuma mensagem de transição. Handoff prioritário.
+### R-057 — Pedido de pessoa
+- **Descrição:** Se o lead responder "PESSOA" (ou pedir para falar com uma pessoa, um humano ou um atendente), o
+  handoff é imediato.
+- **Regra:** Depois do handoff, o bot fica em silêncio (AR-010). A única exceção é a confirmação do R-056.
 
 ### R-037 — Envio de mídia
 - **Descrição:** Bot envia **apenas texto e links**. NUNCA imagens, PDFs, áudios, vídeos ou documentos.
