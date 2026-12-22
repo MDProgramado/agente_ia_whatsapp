@@ -112,11 +112,12 @@ export const AR_MAP: Record<GateReason, ArMapEntry> = {
 		file: "guards/ar-005.ts",
 		description: "Lead pediu opt-out — bloqueio permanente.",
 	},
-	ar006_revelacao_automacao: {
+	ar006_fingir_humano: {
 		ar: "AR-006",
 		rule: "R-055, R-056, R-057",
 		file: "guards/ar-006.ts",
-		description: "Revelação espontânea de que há automação.",
+		description:
+			"Mensagem que finge ser humano ou nega ser assistente automático.",
 	},
 	ar007_fora_da_janela: {
 		ar: "AR-007",

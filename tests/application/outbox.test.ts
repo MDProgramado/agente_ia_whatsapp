@@ -25,6 +25,7 @@ import {
 } from "../../src/application/outbox.js";
 import { drainOnce } from "../../src/application/outbox-worker.js";
 import { env } from "../../src/config/env.js";
+import { comApresentacao } from "../../src/domain/assistant-disclosure.js";
 import { nextWindow } from "../../src/domain/business-hours.js";
 import {
 	closeDb,
@@ -271,7 +272,10 @@ describe("drainOnce — caminho feliz (cota no envio, R-023)", () => {
 				deferred: 0,
 			});
 			expect(enviados).toHaveLength(1);
-			expect(enviados[0]?.text).toBe("Boa tarde! Tudo bem?");
+			// Primeira mensagem automática da conversa: leva a apresentação (AR-006).
+			expect(enviados[0]?.text).toBe(
+				comApresentacao("Boa tarde! Tudo bem?", env.OPERATOR_NAME),
+			);
 
 			const msgs = rows<{ status: string }>(
 				await tx.execute(

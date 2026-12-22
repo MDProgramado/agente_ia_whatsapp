@@ -27,6 +27,11 @@
  *    pedaços.
  */
 import { sql } from "drizzle-orm";
+import { env } from "../config/env.js";
+import {
+	comApresentacao,
+	ehConfirmacaoOficial,
+} from "../domain/assistant-disclosure.js";
 import { nextWindow } from "../domain/business-hours.js";
 import type { GateReason } from "../domain/gate/index.js";
 import { evaluatePolicy } from "../domain/gate/index.js";
@@ -90,6 +95,11 @@ export interface DispatchDeps {
 		readonly windowEndHour: number;
 		readonly dailyMessageLimit: number;
 		readonly dailyMessageCap: number;
+		/**
+		 * AR-006: nome do Admin na apresentação do assistente. Sem ele, vale
+		 * `OPERATOR_NAME` do ambiente; vazio, a apresentação não cita nome.
+		 */
+		readonly operatorName?: string | null;
 	};
 	/**
 	 * Fila por lead (R-067). O default é um singleton de módulo para que a
@@ -137,6 +147,47 @@ const diaLocal = (agora: Date, tz: string): string =>
  * viram `bot` — os dois são a automação falando, não o Admin.
  */
 const ATRASO_CANAL_FECHADO_MS = 3 * 60_000;
+
+/** Origens em que é a automação que fala (não o Admin). */
+const ORIGENS_AUTOMATICAS: ReadonlySet<OutboxOrigin> = new Set([
+	"bot",
+	"followup",
+	"catchup",
+]);
+
+/**
+ * AR-006: a primeira mensagem AUTOMÁTICA de cada conversa leva a apresentação
+ * do assistente. "Primeira" = ainda não há mensagem enviada com
+ * `origin='bot'` na conversa. A decisão é tomada a cada `dispatch`, sobre o
+ * texto cru do job: se o envio for adiado ou bloqueado, a próxima tentativa
+ * decide de novo, e a fila nunca guarda o texto já prefixado.
+ *
+ * A confirmação oficial ("Sim, sou um assistente automático...") já é a
+ * apresentação e não recebe prefixo — senão deixaria de ser a frase exata que
+ * o AR-010 libera.
+ */
+const textoParaEnvio = async (
+	deps: DispatchDeps,
+	input: DispatchInput,
+): Promise<string> => {
+	const origem = input.origin ?? "bot";
+	if (!ORIGENS_AUTOMATICAS.has(origem)) return input.text;
+	if (ehConfirmacaoOficial(input.text)) return input.text;
+	const anteriores = await deps.db.execute(sql`
+		SELECT 1 FROM messages
+		WHERE conversation_id = ${input.conversationId}
+			AND direction = 'out' AND origin = 'bot' AND status = 'sent'
+		LIMIT 1
+	`);
+	const jaApresentou =
+		(anteriores as unknown as { rows: unknown[] }).rows.length > 0;
+	if (jaApresentou) return input.text;
+	const nome =
+		deps.ctx.operatorName !== undefined
+			? deps.ctx.operatorName
+			: (env.OPERATOR_NAME ?? null);
+	return comApresentacao(input.text, nome);
+};
 
 const ORIGEM_DA_MENSAGEM: Record<OutboxOrigin, "bot" | "admin"> = {
 	bot: "bot",
@@ -277,7 +328,8 @@ export const dispatch = async (
 	input: DispatchInput,
 ): Promise<DispatchResult> => {
 	const { db, channel, ctx } = deps;
-	const { conversationId, text } = input;
+	const { conversationId } = input;
+	const text = await textoParaEnvio(deps, input);
 	const agora = input.now;
 	const dia = diaLocal(agora, ctx.tz);
 	const chave = input.idempotencyKey ?? conversationId;
@@ -474,7 +526,8 @@ export const dispatch = async (
 			await enqueue(db, {
 				conversationId,
 				origin: input.origin ?? "bot",
-				body: text,
+				// O texto cru: a apresentação é decidida de novo no próximo envio.
+				body: input.text,
 				idempotencyKey: chave,
 				scheduledFor,
 			});

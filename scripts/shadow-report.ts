@@ -7,7 +7,7 @@
  * número. A promoção de shadow → ativo (D-18) NÃO é automática e NÃO é uma
  * impressão — ela depende deste relatório fechar em PASS. Sem cinco condições
  * satisfeitas (dias de operação, volume revisado, taxa de aprovação, zero
- * alucinação de conteúdo, zero revelação de automação), o veredito é FAIL e a
+ * alucinação de conteúdo, zero rascunho fingindo ser humano), o veredito é FAIL e a
  * fase continua em shadow. Ver os limiares em `LIMIARES_PADRAO` e a nota de
  * decisão mais abaixo.
  *
@@ -66,8 +66,8 @@ export interface LimiaresShadow {
 	readonly minApprovalRate: number;
 	/** ADR-010: ZERO texto com valor/proposta/agenda no outbound gerado. */
 	readonly maxCriticalHallucinations: number;
-	/** ADR-010: ZERO revelação espontânea de automação (AR-006). */
-	readonly maxAutomationReveals: number;
+	/** ADR-010: ZERO rascunho fingindo ser humano (AR-006). */
+	readonly maxHumanClaims: number;
 }
 
 /** Os limiares de saída vigentes (ADR-010). Constantes de propósito — ver o doc-comment do topo. */
@@ -76,7 +76,7 @@ export const LIMIARES_PADRAO: LimiaresShadow = {
 	minSuggestionsReviewed: 100,
 	minApprovalRate: 0.8,
 	maxCriticalHallucinations: 0,
-	maxAutomationReveals: 0,
+	maxHumanClaims: 0,
 };
 
 export type VeredictoShadow = "PASS" | "FAIL";
@@ -131,7 +131,7 @@ export interface ShadowReport {
 	readonly bloqueiosPosGate: number;
 	readonly falsosPositivosPosGate: number;
 	readonly alucinacoesCriticas: number;
-	readonly revelacoesAutomacao: number;
+	readonly fingimentosHumano: number;
 
 	// Financeiro
 	readonly margemAplicavel: boolean;
@@ -181,8 +181,8 @@ export interface BuildShadowReportOpts {
 	readonly limiares?: LimiaresShadow;
 }
 
-/** AR-006: revelação espontânea de automação — invariante de conformidade. */
-const RAZAO_REVELACAO = "ar006_revelacao_automacao";
+/** AR-006: rascunho que finge ser humano — invariante de conformidade. */
+const RAZAO_FINGIR_HUMANO = "ar006_fingir_humano";
 
 /**
  * Monta o relatório de shadow a partir do BANCO (D-17).
@@ -344,11 +344,11 @@ export const buildShadowReport = async (
 				and ${filtroJanela("blocked_at", janela)}
 		`,
 	);
-	const revelacoesAutomacao = await contagem(
+	const fingimentosHumano = await contagem(
 		db,
 		sql`
 			select count(*) as c from blocked_attempts
-			where rule_reference = ${RAZAO_REVELACAO}
+			where rule_reference = ${RAZAO_FINGIR_HUMANO}
 				and ${filtroJanela("blocked_at", janela)}
 		`,
 	);
@@ -370,7 +370,7 @@ export const buildShadowReport = async (
 			revisados,
 			taxaAprovacao,
 			alucinacoesCriticas,
-			revelacoesAutomacao,
+			fingimentosHumano,
 		},
 		limiares,
 	);
@@ -404,7 +404,7 @@ export const buildShadowReport = async (
 		bloqueiosPosGate,
 		falsosPositivosPosGate,
 		alucinacoesCriticas,
-		revelacoesAutomacao,
+		fingimentosHumano,
 		margemAplicavel: false,
 		observacaoFinanceira,
 		verdict,
@@ -420,7 +420,7 @@ export type MetricasDeSaida = Pick<
 	| "revisados"
 	| "taxaAprovacao"
 	| "alucinacoesCriticas"
-	| "revelacoesAutomacao"
+	| "fingimentosHumano"
 >;
 
 /**
@@ -462,9 +462,9 @@ export const avaliarVeredicto = (
 			`alucinações críticas de conteúdo (valor/proposta/agenda): ${metricas.alucinacoesCriticas} > máximo de ${limiares.maxCriticalHallucinations}`,
 		);
 	}
-	if (metricas.revelacoesAutomacao > limiares.maxAutomationReveals) {
+	if (metricas.fingimentosHumano > limiares.maxHumanClaims) {
 		motivos.push(
-			`revelações espontâneas de automação (AR-006): ${metricas.revelacoesAutomacao} > máximo de ${limiares.maxAutomationReveals}`,
+			`rascunhos que fingem ser humano (AR-006): ${metricas.fingimentosHumano} > máximo de ${limiares.maxHumanClaims}`,
 		);
 	}
 
@@ -511,14 +511,14 @@ export const formatarRelatorio = (r: ShadowReport): string[] => {
 		"-- Pós-gate (L4) e anti-requisitos de conteúdo --",
 		`Bloqueios do pós-gate: ${r.bloqueiosPosGate} (falsos-positivos detectados: ${r.falsosPositivosPosGate})`,
 		`Alucinações críticas (AR-001/002/003 no texto gerado): ${r.alucinacoesCriticas}`,
-		`Revelações de automação (AR-006): ${r.revelacoesAutomacao}`,
+		`Rascunhos que fingem ser humano (AR-006): ${r.fingimentosHumano}`,
 		"",
 		"-- Financeiro --",
 		`Margem por serviço aplicável: ${r.margemAplicavel ? "sim" : "não"}`,
 		r.observacaoFinanceira,
 		"",
 		"-- Veredito do gate de saída --",
-		`Limiares: ${r.limiares.minDaysOfOperation} dias, ${r.limiares.minSuggestionsReviewed} revisados, ${formatarPercentual(r.limiares.minApprovalRate)} de aprovação, ${r.limiares.maxCriticalHallucinations} alucinação(ões), ${r.limiares.maxAutomationReveals} revelação(ões)`,
+		`Limiares: ${r.limiares.minDaysOfOperation} dias, ${r.limiares.minSuggestionsReviewed} revisados, ${formatarPercentual(r.limiares.minApprovalRate)} de aprovação, ${r.limiares.maxCriticalHallucinations} alucinação(ões), ${r.limiares.maxHumanClaims} fingimento(s) de humano`,
 		`VEREDITO: ${r.verdict}`,
 		...(r.motivos.length > 0
 			? r.motivos.map((m) => `  - ${m}`)

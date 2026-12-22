@@ -1,7 +1,7 @@
 /**
  * A taxonomia é a de docs/10-anti-requisitos.md:13-24, verbatim. AR-001 é preço,
  * AR-002 é proposta, AR-003 é agendamento, AR-004 é mídia de saída, AR-005 é opt-out,
- * AR-006 é revelação de automação, AR-007 é janela, AR-008 é cota, AR-009 é mídia
+ * AR-006 é fingir ser humano, AR-007 é janela, AR-008 é cota, AR-009 é mídia
  * recebida, AR-010 é pós-handoff, AR-011 é base legal, AR-012 é preço como objeção.
  * Não invente renumeração: `blocked_attempts.rule_reference` (R-022, R-045, COMP-03)
  * e o painel da Fase 04 citam estes identificadores.
@@ -26,7 +26,7 @@ export type GateReason =
 	| "ar012_preco_como_objecao"
 	| "ar003_agendamento"
 	| "ar004_midia_saida"
-	| "ar006_revelacao_automacao"
+	| "ar006_fingir_humano"
 	| "ar007_fora_da_janela"
 	| "ar008_limite_diario";
 

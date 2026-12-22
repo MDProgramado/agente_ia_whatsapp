@@ -7,7 +7,7 @@
  * 1. O relatório lê as métricas de D-17 das tabelas append-only (rascunhos,
  *    revisão, handoff, opt-out, LLM, pós-gate) — não de logs.
  * 2. O veredito é FRONTEIRA-EXATA: com dias = 14, revisados = 100, aprovação =
- *    0.80 (e zero alucinação/revelação), o veredito é PASS. Cair em QUALQUER um
+ *    0.80 (e zero alucinação/fingimento de humano), o veredito é PASS. Cair em QUALQUER um
  *    dos cinco rebaixa para FAIL com o motivo em pt-BR.
  * 3. O detector de deriva do pós-gate conta um bloqueio cujo texto, re-escaneado
  *    agora, é liberado.
@@ -213,7 +213,7 @@ describe("shadow-report — gate de saída D-17/D-18", () => {
 			expect(r.naoRevisados).toBe(0);
 			expect(r.taxaAprovacao).toBeCloseTo(0.8, 10);
 			expect(r.alucinacoesCriticas).toBe(0);
-			expect(r.revelacoesAutomacao).toBe(0);
+			expect(r.fingimentosHumano).toBe(0);
 			expect(r.verdict).toBe("PASS");
 			expect(r.motivos).toEqual([]);
 		});
@@ -286,7 +286,7 @@ describe("shadow-report — gate de saída D-17/D-18", () => {
 		});
 	});
 
-	it("uma revelação espontânea de automação (AR-006) → FAIL", async () => {
+	it("um rascunho que finge ser humano (AR-006) → FAIL", async () => {
 		await emTransacaoRevertida(async (tx) => {
 			const { conversa, lead } = await semear(tx);
 			await semearRascunhos(tx, conversa, 100, INICIO);
@@ -295,17 +295,17 @@ describe("shadow-report — gate de saída D-17/D-18", () => {
 				tx,
 				conversa,
 				lead,
-				"ar006_revelacao_automacao",
-				"Sou um assistente virtual, nao uma pessoa",
+				"ar006_fingir_humano",
+				"Pode confiar, sou humano",
 				INICIO,
 			);
 
 			const r = await buildShadowReport(tx, OPTS);
 
-			expect(r.revelacoesAutomacao).toBe(1);
+			expect(r.fingimentosHumano).toBe(1);
 			expect(r.alucinacoesCriticas).toBe(0);
 			expect(r.verdict).toBe("FAIL");
-			expect(r.motivos.join(" | ")).toMatch(/revelações/);
+			expect(r.motivos.join(" | ")).toMatch(/fingem ser humano/);
 		});
 	});
 

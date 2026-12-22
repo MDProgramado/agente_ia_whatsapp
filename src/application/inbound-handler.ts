@@ -28,7 +28,12 @@ import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { E164_REGEX, resolveE164 } from "../channel/baileys/jid-resolver.js";
 import { env } from "../config/env.js";
-import { detectarGatilhoHandoff } from "../domain/gate/patterns/automation-disclosure.js";
+import { textoConfirmacao } from "../domain/assistant-disclosure.js";
+import {
+	AUTOMATION_TERM,
+	detectarGatilhoHandoff,
+	primeiroTermoQueCasa,
+} from "../domain/gate/patterns/automation-disclosure.js";
 import {
 	canarioEsperado,
 	type ExtractionEnvelope,
@@ -59,6 +64,7 @@ import { leads } from "../infra/db/schema.js";
 import { childLogger } from "../infra/logger.js";
 import type { EventoInbound } from "./event-bus.js";
 import { dispararHandoff, type HandoffTriggeredBy } from "./handoff-service.js";
+import { enqueue } from "./outbox.js";
 import { type LlmRunMeta, persistDraft } from "./shadow.js";
 
 const log = childLogger("inbound");
@@ -282,8 +288,9 @@ const registrarMidiaRecebida = async (
  * Versões gravadas em `llm_runs`. Comparar qualidade entre revisões exige saber
  * sob qual template e qual política a corrida aconteceu (R-045/D-05).
  */
-export const PROMPT_VERSION = "02-01";
-export const POLICY_VERSION = "02-01";
+// 02-02: AR-006 — o assistente se apresenta e nunca finge ser humano.
+export const PROMPT_VERSION = "02-02";
+export const POLICY_VERSION = "02-02";
 
 /** Metadado da corrida a partir do resultado do adaptador — nunca o corpo do prompt. */
 const corridaDe = (
@@ -354,6 +361,36 @@ const triggeredByDoGatilho = (
 		return "keyword";
 	}
 	return "intent";
+};
+
+/**
+ * AR-006: o lead perguntou se fala com um robô. O assistente confirma e o
+ * chamador dispara o handoff em seguida.
+ *
+ * A confirmação vai para a fila ANTES do handoff, com `origin='bot'` (o handoff
+ * só cancela `followup`/`catchup`). Quando o worker a envia, o handoff já está
+ * ativo, e o AR-010 deixa passar só esta frase exata (`ehConfirmacaoOficial`);
+ * os demais guards continuam valendo. Em `shadow` nada sai pelo canal (D-03),
+ * então ali só o handoff acontece.
+ */
+const confirmarAssistente = async (
+	db: Db,
+	conversa: ConversaLida,
+	evt: EventoInbound,
+	agora: Date,
+): Promise<void> => {
+	if (conversa.engagement_mode !== "bot_active") return;
+	await enqueue(db, {
+		conversationId: conversa.id,
+		origin: "bot",
+		body: textoConfirmacao(env.OPERATOR_NAME ?? null),
+		idempotencyKey: `ar006:confirmacao:${chaveIdempotente(evt)}`,
+		scheduledFor: agora,
+	});
+	log.info(
+		{ event: "ar006_confirmacao_enfileirada", conversation_id: conversa.id },
+		"lead perguntou se e robo — confirmacao na fila antes do handoff",
+	);
 };
 
 /**
@@ -444,6 +481,11 @@ const rascunharShadow = async (
 
 	const gatilhoDeterministico = detectarGatilhoHandoff(evt.body);
 	if (gatilhoDeterministico !== null) {
+		// A pergunta "é robô?" é respondida mesmo quando outro gatilho vem antes
+		// na ordem (ex.: "é robô? quanto custa?" dispara como `preco`).
+		if (primeiroTermoQueCasa(evt.body, AUTOMATION_TERM) !== null) {
+			await confirmarAssistente(db, conversa, evt, agora);
+		}
 		await dispararHandoff(
 			db,
 			{
@@ -526,6 +568,9 @@ const rascunharShadow = async (
 		signals.mediaReceived;
 
 	if (precisaHandoff) {
+		if (signals.botSuspicion) {
+			await confirmarAssistente(db, conversa, evt, agora);
+		}
 		await dispararHandoff(
 			db,
 			{
