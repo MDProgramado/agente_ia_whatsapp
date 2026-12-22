@@ -75,7 +75,7 @@ export interface Scheduler {
  */
 const TEXTOS_TOQUE: readonly (readonly [string, string])[] = [
 	[
-		"Oi, [Nome]! Só passando pra ver se você viu minha mensagem anterior.\nFico à disposição.",
+		"Oi, [Nome]! Só passando pra ver se você viu a mensagem anterior.\nFico à disposição.",
 		"Oi, [Nome]! Não sei se a mensagem chegou bem.\nSe fizer sentido, me conta como está a parte digital hoje?",
 	],
 	[

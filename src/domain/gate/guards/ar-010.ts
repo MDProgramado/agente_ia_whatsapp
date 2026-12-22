@@ -1,3 +1,4 @@
+import { ehConfirmacaoOficial } from "../../assistant-disclosure.js";
 import type { GateInput, GateReason } from "../types.js";
 
 /**
@@ -19,8 +20,17 @@ import type { GateInput, GateReason } from "../types.js";
  * Não há calendário de feriados na Fase 01 (decisão do usuário, registrada em
  * 2026-10-09). Um "conserto" que introduza feriados sem decisão explícita muda a
  * janela operacional de R-006/R-058 por conta própria — não faça isso aqui.
+ *
+ * ## Única exceção: a confirmação do AR-006
+ *
+ * Quando o lead pergunta se fala com um robô, o assistente confirma e passa a
+ * conversa para o Admin. A confirmação sai depois do handoff, e é a única
+ * mensagem que este guard deixa passar: o texto inteiro tem de ser a frase
+ * oficial (`ehConfirmacaoOficial`). Os outros guards (kill switch, opt-out,
+ * base legal, janela, cota) continuam valendo para ela.
  */
 export function evaluate(input: GateInput): GateReason | null {
+	if (ehConfirmacaoOficial(input.outbound.text)) return null;
 	const { handoffActive, engagementMode, state } = input.conversation;
 	const modoHumano =
 		engagementMode === "human" || engagementMode === "awaiting_human";

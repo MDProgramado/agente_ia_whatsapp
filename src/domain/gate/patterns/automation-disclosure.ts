@@ -1,7 +1,11 @@
+import { PEDIDO_PESSOA_TERM } from "../../assistant-disclosure.js";
+
 /**
  * Vocabulário de conteúdo — o **único** lugar onde estes termos são escritos
- * (acceptance da task 5). `AUTOMATION_TERM` (AR-006) mora aqui; os demais
- * (preço, agendamento, mídia) são consumidos pelos guards irmãos.
+ * (acceptance da task 5). `AUTOMATION_TERM` mora aqui e reconhece, na mensagem
+ * do LEAD, a pergunta "é robô?" (AR-006); os demais (preço, agendamento, mídia)
+ * são consumidos pelos guards irmãos. O que o AR-006 barra no OUTBOUND (fingir
+ * ser humano) está em `src/domain/assistant-disclosure.ts`.
  *
  * Duas decisões valem uma linha cada:
  *
@@ -109,7 +113,8 @@ export const SCHEDULE_TERM =
 	/\bagend(?:ar|ei|ou|ando|em|amos)\b|\bmar(?:car|quei|que|quem|cou|cando|camos|cada|cado)\b|\bte\s+ligar\b|\btelefonar\b|\breuni[ãa]o\b|\bchamada\b|\bcall\b|\bhor[áa]rio\b|(?<!\w)às\s+\d{1,2}(?:h|horas?)?(?!\w)|\b(?:segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)-feira\b|\bliga[çc](?:[ãa]o|[õo]es)\b|\bte\s+chamo\b|(?<!\w)(?!24\s?h)\d{1,2}\s?h(?:\d{2})?(?!\w)|\bminutinhos?\b/i;
 
 /**
- * AR-006. `\bia\b` é o caso perigoso: sem `\b` ele casaria "dia".
+ * AR-006, lado do INBOUND: o lead pergunta ou desconfia que fala com um robô.
+ * `\bia\b` é o caso perigoso: sem `\b` ele casaria "dia".
  * `\brob[ôo]\b` aceita as duas grafias de "robô"; `\bsistema autom[áa]tico\b`
  * exige a palavra "sistema" para não barrar o adjetivo solto.
  */
@@ -135,12 +140,11 @@ export const AUTOMATION_TERM: readonly RegExp[] = [
 
 /**
  * "IA" é o termo perigoso: `\bia\b` não casa "dia" nem "seria", mas casa a
- * menção de negócio "trabalhamos com IA generativa" — e isso é **proposital**.
+ * menção de negócio "vocês trabalham com IA?" — e isso é **proposital**.
  *
- * O gate não tem contexto para saber se o bot está se apresentando ou falando de
- * IA como tecnologia, e errar para o lado de enviar é o erro que a regra proíbe
- * (D-11, fail-closed). Quem distingue os dois casos é o prompt (ADR-012) e, no
- * pior caso, o handoff humano — não um regex.
+ * Sem contexto para separar a pergunta sobre o robô da pergunta sobre IA como
+ * tecnologia, o caminho seguro é o mesmo nos dois casos: confirmar que é um
+ * assistente automático e passar a conversa para o Admin (D-11, fail-closed).
  */
 export const IA_E_TECNOLOGIA = "ia";
 
@@ -178,6 +182,8 @@ export const HANDOFF_IRRITATION_TERM =
 	/\birritant|\bchatead|\bperdi\s+meu\s+tempo\b|\bn[ãa]o\s+resolve\b/i;
 
 export const detectarGatilhoHandoff = (texto: string): string | null => {
+	// AR-006: a apresentação oferece "responda PESSOA" — o pedido vem primeiro.
+	if (PEDIDO_PESSOA_TERM.test(texto)) return "pessoa";
 	if (HANDOFF_PRICE_TERM.test(texto)) return "preco";
 	if (HANDOFF_SCHEDULE_TERM.test(texto)) return "agendamento";
 	if (primeiroTermoQueCasa(texto, AUTOMATION_TERM) !== null) return "bot";
