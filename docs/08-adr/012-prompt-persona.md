@@ -9,7 +9,7 @@
 > **Revisão de 22/12/2026 — a persona mudou.** A seção 2.1 abaixo descreve a decisão original (a IA fala como se fosse
 > o Admin e esconde a automação). Ela foi **substituída**:
 >
-> - A primeira mensagem automática de cada conversa apresenta o **assistente automático** e oferece uma pessoa.
+> - A IA nunca afirma ser humana. Não há apresentação na primeira mensagem (decisão do Admin).
 > - Se o lead perguntar se é robô, o bot confirma e passa a conversa para o Admin.
 > - O prompt diz à IA que ela é "o assistente automático de um consultor comercial" e proíbe afirmar ser humano.
 > - O AR-006 passou de "revelar automação" para "fingir ser humano".

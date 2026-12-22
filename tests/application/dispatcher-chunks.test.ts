@@ -28,10 +28,7 @@ import {
 } from "../../src/application/humanize.js";
 import { enqueue } from "../../src/application/outbox.js";
 import { env } from "../../src/config/env.js";
-import {
-	comApresentacao,
-	textoConfirmacao,
-} from "../../src/domain/assistant-disclosure.js";
+import { textoConfirmacao } from "../../src/domain/assistant-disclosure.js";
 import type { ChannelPort } from "../../src/domain/ports/ChannelPort.js";
 import {
 	closeDb,
@@ -53,10 +50,7 @@ const DIA = new Intl.DateTimeFormat("en-CA", {
 	day: "2-digit",
 }).format(DENTRO_DA_JANELA);
 const TEXTO_LONGO = "palavra ".repeat(400).trimEnd();
-// Primeira mensagem automática da conversa: leva a apresentação do AR-006.
-const ESPERADOS = splitLongMessage(
-	comApresentacao(TEXTO_LONGO, env.OPERATOR_NAME),
-);
+const ESPERADOS = splitLongMessage(TEXTO_LONGO);
 
 /** Humanizador que não espera: o que está sob teste é a orquestração, não o relógio. */
 const HUMANO_RAPIDO: Humanizer = {
@@ -391,83 +385,8 @@ describe("dispatch — falha em um pedaco (R-067)", () => {
 	});
 });
 
-describe("dispatch — apresentação do assistente (AR-006)", () => {
-	const enviar = async (
-		tx: Db,
-		conversaId: string,
-		enviados: EnvioFake[],
-		text: string,
-		origin: "bot" | "admin" | "followup",
-	) =>
-		dispatch(
-			{
-				db: tx,
-				channel: criarFakeChannel(new Map(), enviados),
-				ctx: { ...CTX, operatorName: "Maicon" },
-				humanizer: HUMANO_RAPIDO,
-			},
-			{
-				conversationId: conversaId,
-				text,
-				now: DENTRO_DA_JANELA,
-				idempotencyKey: `ar006-${randomUUID()}`,
-				origin,
-			},
-		);
-
-	it("só a primeira mensagem automática da conversa leva a apresentação", async () => {
-		await emTransacaoRevertida(async (tx) => {
-			await tx.execute(sql`
-				DELETE FROM daily_counters WHERE day = ${DIA} AND kind = 'sent'
-			`);
-			const contaId = await inserirConta(tx);
-			const leadId = await inserirLead(tx, `+55${Date.now() % 10_000_000_000}`);
-			const conversaId = await inserirConversa(tx, leadId, contaId);
-			const enviados: EnvioFake[] = [];
-
-			const primeiro1 = "Oi, Ana! Só passando pra ver se você viu.";
-			const segundo = "Oi, Ana! Voltei aqui rapidinho.";
-			expect(
-				(await enviar(tx, conversaId, enviados, primeiro1, "followup")).action,
-			).toBe("sent");
-			expect(
-				(await enviar(tx, conversaId, enviados, segundo, "followup")).action,
-			).toBe("sent");
-
-			expect(enviados.map((e) => e.text)).toEqual([
-				comApresentacao(primeiro1, "Maicon"),
-				segundo,
-			]);
-		});
-	});
-
-	it("mensagem do Admin não leva a apresentação nem conta como automática", async () => {
-		await emTransacaoRevertida(async (tx) => {
-			await tx.execute(sql`
-				DELETE FROM daily_counters WHERE day = ${DIA} AND kind = 'sent'
-			`);
-			const contaId = await inserirConta(tx);
-			const leadId = await inserirLead(tx, `+55${Date.now() % 10_000_000_000}`);
-			const conversaId = await inserirConversa(tx, leadId, contaId);
-			const enviados: EnvioFake[] = [];
-
-			await enviar(
-				tx,
-				conversaId,
-				enviados,
-				"Oi, Ana! Aqui é o Maicon.",
-				"admin",
-			);
-			await enviar(tx, conversaId, enviados, "Oi, Ana! Tudo certo?", "bot");
-
-			expect(enviados.map((e) => e.text)).toEqual([
-				"Oi, Ana! Aqui é o Maicon.",
-				comApresentacao("Oi, Ana! Tudo certo?", "Maicon"),
-			]);
-		});
-	});
-
-	it("a confirmação sai depois do handoff, sem prefixo", async () => {
+describe("dispatch — confirmação do AR-006 depois do handoff", () => {
+	it("a confirmação oficial sai com o handoff ativo; outro texto continua bloqueado", async () => {
 		await emTransacaoRevertida(async (tx) => {
 			await tx.execute(sql`
 				DELETE FROM daily_counters WHERE day = ${DIA} AND kind = 'sent'
@@ -481,16 +400,29 @@ describe("dispatch — apresentação do assistente (AR-006)", () => {
 				WHERE id = ${conversaId}
 			`);
 			const enviados: EnvioFake[] = [];
+			const enviar = (text: string) =>
+				dispatch(
+					{
+						db: tx,
+						channel: criarFakeChannel(new Map(), enviados),
+						ctx: CTX,
+						humanizer: HUMANO_RAPIDO,
+					},
+					{
+						conversationId: conversaId,
+						text,
+						now: DENTRO_DA_JANELA,
+						idempotencyKey: `ar006-${randomUUID()}`,
+						origin: "bot",
+					},
+				);
 
 			const confirmacao = textoConfirmacao("Maicon");
-			expect(
-				(await enviar(tx, conversaId, enviados, confirmacao, "bot")).action,
-			).toBe("sent");
-			// Qualquer outro texto automático continua calado pelo AR-010.
-			expect(
-				await enviar(tx, conversaId, enviados, "Oi, Ana! Tudo certo?", "bot"),
-			).toMatchObject({ action: "blocked", reason: "ar010_handoff_ativo" });
-
+			expect((await enviar(confirmacao)).action).toBe("sent");
+			expect(await enviar("Oi, Ana! Tudo certo?")).toMatchObject({
+				action: "blocked",
+				reason: "ar010_handoff_ativo",
+			});
 			expect(enviados.map((e) => e.text)).toEqual([confirmacao]);
 		});
 	});

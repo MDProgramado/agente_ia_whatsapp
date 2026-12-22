@@ -156,13 +156,13 @@
 
 ---
 
-### US-009 — Assistente se apresenta e nunca finge ser humano *(revisada em 22/12/2026)*
+### US-009 — Assistente nunca finge ser humano *(revisada em 22/12/2026)*
 **Como** Admin,  
-**quero** que o bot diga que é um assistente automático e ofereça uma pessoa,  
+**quero** que o bot nunca finja ser humano e confirme que é automático quando perguntado,  
 **para** que o contato saiba com quem fala e possa escolher falar comigo.
 
 **Critérios de aceitação:**
-- [ ] A primeira mensagem automática da conversa traz a apresentação (R-055).
+- [ ] Nenhuma mensagem automática traz apresentação por conta própria (R-055).
 - [ ] O bot nunca afirma ser humano nem nega a automação (AR-006).
 - [ ] Se o lead perguntar se é bot → confirmação + handoff (R-056); se responder "PESSOA" → handoff (R-057).
 

@@ -89,8 +89,8 @@ export const envSchema = z.object({
 	DATABASE_URL: databaseUrl,
 
 	/**
-	 * AR-006: nome com que o assistente se apresenta ("assistente automático do
-	 * Maicon"). Opcional: sem ele, o texto diz só "um assistente automático".
+	 * AR-006: nome usado na confirmação "sou um assistente automático do Maicon".
+	 * Opcional: sem ele, o texto diz só "um assistente automático".
 	 */
 	OPERATOR_NAME: z.preprocess(
 		(v) => (typeof v === "string" && v.trim() === "" ? undefined : v),

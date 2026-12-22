@@ -5,9 +5,10 @@ import type { GateInput } from "../types.js";
 /**
  * AR-006 — fingir ser humano.
  *
- * O assistente se apresenta como automático (`assistant-disclosure.ts`), então
- * citar automação não é mais violação. A violação é o contrário: um outbound
- * que afirme ser uma pessoa ou negue ser um assistente automático. Os termos
+ * Se perguntado, o assistente confirma que é automático
+ * (`assistant-disclosure.ts`), então citar automação não é mais violação. A
+ * violação é o contrário: um outbound que afirme ser uma pessoa ou negue ser
+ * um assistente automático. Os termos
  * usam fronteira de palavra para não calar frases normais ("a pessoa
  * responsável", "o humano é que decide").
  */

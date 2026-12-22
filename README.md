@@ -6,7 +6,7 @@ Depois que o operador faz o primeiro contato, o sistema acompanha a conversa no 
 resposta do lead e sugere a próxima mensagem, que o operador revisa antes de enviar. Os follow-ups (até 4, em horário
 comercial) saem sozinhos. Quando o lead pede preço, orçamento ou reunião, o sistema para e chama o operador.
 
-O assistente se apresenta como automático na primeira mensagem que envia e nunca finge ser humano. O envio é
+O assistente nunca finge ser humano: se o contato perguntar se é robô, ele confirma e chama o operador. O envio é
 controlado (limite diário, janela de horário, cadência curta) e respeita o contato: opt-out imediato e base legal
 registrada, conforme a LGPD.
 
@@ -74,7 +74,7 @@ Todas as variáveis são validadas de forma estrita no boot com Zod (fail-closed
 | `WINDOW_END_HOUR` | Não | `17` | Hora de término da janela comercial (17h). |
 | `TZ` | Não | `America/Sao_Paulo`| Fuso horário de referência para validação da janela e feriados nacionais. |
 | `KILL_SWITCH` | Não | `false` | Se `true`, corta imediatamente qualquer envio do bot. |
-| `OPERATOR_NAME` | Não | — | Nome com que o assistente se apresenta ("assistente automático do Maicon"). Vazio: "um assistente automático". |
+| `OPERATOR_NAME` | Não | — | Nome usado quando o assistente confirma que é automático ("assistente automático do Maicon"). Vazio: "um assistente automático". |
 
 ---
 
@@ -96,7 +96,7 @@ npm run typecheck
 npm run lint
 ```
 
-- **Testes:** 615 em 85 arquivos, rodados na CI a cada PR. 611 rodam no Linux com PostgreSQL 18; os 4 que testam
+- **Testes:** 610 em 85 arquivos, rodados na CI a cada PR. 606 rodam no Linux com PostgreSQL 18; os 4 que testam
   scripts PowerShell rodam no job Windows.
 - **Auditoria de Envio:** O choke-point de disparo garante que **apenas um único arquivo no sistema inteiro** (`src/application/dispatcher.ts`) pode invocar `sendText` do canal, garantindo que nenhuma mensagem sai sem passar pelo gate de segurança.
 
@@ -108,7 +108,7 @@ npm run lint
 | :--- | :--- | :--- |
 | **Gate em código antes de todo envio** ([ADR-004](docs/08-adr/004-gate-invariantes.md)) | A IA só escreve rascunhos. 12 anti-requisitos (preço, agenda, opt-out, janela, limite...) são checados em código, e um único arquivo (`src/application/dispatcher.ts`) envia mensagens | Mais uma camada para manter; um regex pode barrar uma frase legítima |
 | **A IA rascunha, o operador aprova** ([ADR-010](docs/08-adr/010-shadow-mode.md)) | Calibrar prompt e tom com conversas reais sem risco para o lead | Operação mais lenta: cada resposta passa pelo operador |
-| **O assistente se apresenta e nunca finge ser humano** ([AR-006](docs/10-anti-requisitos.md), revisão do [ADR-012](docs/08-adr/012-prompt-persona.md)) | O contato tem o direito de saber que fala com uma automação; se perguntar, o assistente confirma e chama o operador | Parte dos contatos pode responder menos a um assistente |
+| **O assistente nunca finge ser humano** ([AR-006](docs/10-anti-requisitos.md), revisão do [ADR-012](docs/08-adr/012-prompt-persona.md)) | O contato tem o direito de saber que fala com uma automação; se perguntar, o assistente confirma e chama o operador | Parte dos contatos pode responder menos a um assistente |
 | **Baileys (não oficial) atrás de uma interface** ([ADR-001](docs/08-adr/001-canal-hibrido.md)) | Custo zero no piloto; a `ChannelPort` permite trocar pela API oficial da Meta sem mexer no banco nem nas regras | Risco de banimento do número e de quebra da biblioteca |
 | **PostgreSQL local, com a fila no próprio banco** ([ADR-003](docs/08-adr/003-postgresql-local.md)) | `FOR UPDATE SKIP LOCKED` evita envio duplicado sem instalar Redis | Exige PostgreSQL instalado e rodando no Windows |
 | **Follow-up conservador** ([ADR-009](docs/08-adr/009-follow-up-conservador.md)) | Até 4 toques em 7 dias, com variação de horário e só de 7h às 17h em dias úteis | Lead que responderia depois de 7 dias fica como perdido |
@@ -162,5 +162,5 @@ npm run backup -- -Verify
 
 - **Licença:** Privada / Proprietária. Uso restrito e pessoal.
 - **Contribuições:** Este repositório é um projeto pessoal de uso operacional único e não aceita Pull Requests externos.
-- **Documentação de Engenharia:** Consulte as pastas `docs/` e `.planning/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs). O AR-006 e as regras R-055 a R-057 foram revisados em 22/12/2026: o assistente se apresenta em vez de agir como humano.
+- **Documentação de Engenharia:** Consulte as pastas `docs/` e `.planning/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs). O AR-006 e as regras R-055 a R-057 foram revisados em 22/12/2026: o assistente não age mais como humano e confirma que é automático quando perguntado.
 

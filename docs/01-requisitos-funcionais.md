@@ -150,8 +150,8 @@
 > foi invertida: o contato tem o direito de saber que fala com uma automação.
 
 ### R-055 — Identidade do bot
-- **Descrição:** Na primeira mensagem automática de cada conversa, o bot se apresenta como **assistente automático**
-  (com o nome do Admin, se `OPERATOR_NAME` estiver definido) e oferece uma pessoa: "é só responder PESSOA".
+- **Descrição:** O bot é um **assistente automático** e nunca afirma o contrário. Ele não se apresenta por conta
+  própria na primeira mensagem (decisão do Admin); a identidade é revelada quando o lead pergunta (R-056).
 - **Regra:** O bot nunca afirma ser humano nem nega a automação (AR-006).
 - **Risco:** MUITO ALTO se violado — fingir ser humano viola as políticas do WhatsApp/Meta e a boa-fé com o contato.
 
