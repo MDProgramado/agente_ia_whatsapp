@@ -6,6 +6,9 @@ import { afterAll, describe, expect, it } from "vitest";
 
 const script = resolve("scripts/backup.ps1");
 
+// O script chama powershell.exe: no Linux a suite e pulada, e o job Windows da CI a executa.
+const noWindows = describe.skipIf(process.platform !== "win32");
+
 const nome = (dias: number): string => {
 	const data = new Date(Date.now() - dias * 24 * 60 * 60 * 1000);
 	const parteData = data.toISOString().slice(0, 10).replaceAll("-", "");
@@ -46,7 +49,7 @@ const criarBackups = (raiz: string): string => {
 const contar = (saida: string, evento: string): number =>
 	(saida.match(new RegExp(evento, "g")) ?? []).length;
 
-describe("backup.ps1 — rotação dos dumps (30 dias + piso de 3)", () => {
+noWindows("backup.ps1 — rotação dos dumps (30 dias + piso de 3)", () => {
 	const raiz = mkdtempSync(join(tmpdir(), "backup-rotacao-"));
 	const nomesAntigos = [nome(40), nome(35), nome(31), nome(32), nome(33)];
 	let backups: string;
@@ -73,7 +76,7 @@ describe("backup.ps1 — rotação dos dumps (30 dias + piso de 3)", () => {
 	}, 30_000);
 });
 
-describe("backup.ps1 — piso de 3 nunca apaga até ter 3 dumps", () => {
+noWindows("backup.ps1 — piso de 3 nunca apaga até ter 3 dumps", () => {
 	const raiz = mkdtempSync(join(tmpdir(), "backup-piso-"));
 
 	afterAll(() => {
@@ -94,7 +97,7 @@ describe("backup.ps1 — piso de 3 nunca apaga até ter 3 dumps", () => {
 	}, 30_000);
 });
 
-describe("backup.ps1 — apaga só o que passa de 30 dias fora do piso", () => {
+noWindows("backup.ps1 — apaga só o que passa de 30 dias fora do piso", () => {
 	const raiz = mkdtempSync(join(tmpdir(), "backup-fora-do-piso-"));
 
 	afterAll(() => {
@@ -120,7 +123,7 @@ describe("backup.ps1 — apaga só o que passa de 30 dias fora do piso", () => {
 	}, 30_000);
 });
 
-describe("backup.ps1 — sessão fora das pastas datadas, contagem de 3", () => {
+noWindows("backup.ps1 — sessão fora das pastas datadas, contagem de 3", () => {
 	const raiz = mkdtempSync(join(tmpdir(), "backup-auth-"));
 
 	afterAll(() => {
