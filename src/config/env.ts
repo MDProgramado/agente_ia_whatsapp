@@ -88,6 +88,15 @@ export const envSchema = z.object({
 	CHANNEL_PHONE_E164: phoneE164,
 	DATABASE_URL: databaseUrl,
 
+	/**
+	 * AR-006: nome usado na confirmação "sou um assistente automático do Maicon".
+	 * Opcional: sem ele, o texto diz só "um assistente automático".
+	 */
+	OPERATOR_NAME: z.preprocess(
+		(v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+		z.string().trim().min(1).max(60).optional(),
+	),
+
 	/** D-05: o gate avalia a janela no fuso de São Paulo, não no do processo. */
 	TZ: z.string().min(1).default("America/Sao_Paulo"),
 

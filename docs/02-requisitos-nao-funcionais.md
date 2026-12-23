@@ -188,7 +188,7 @@
 | **RNF-100** | Sem processamento de mídia recebida | Apenas registra e aciona handoff | R-038 |
 | **RNF-101** | Sem agendamento automático | Sempre manual | R-025 |
 | **RNF-102** | Sem negociação de preço | Sempre handoff | R-012 |
-| **RNF-103** | Sem revelação de automação | Silêncio total se perguntado | R-055, R-057 |
+| **RNF-103** | Nunca fingir ser humano | Confirma que é assistente automático se perguntado | R-055, R-056 |
 | **RNF-104** | Sem resposta fora da janela | Dias úteis, 7h–17h | R-006 |
 | **RNF-105** | Sem ultrapassar limite diário | 20–30 mensagens | R-023 |
 | **RNF-106** | Sem múltiplos números | Um número dedicado | R-059 |

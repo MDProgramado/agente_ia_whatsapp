@@ -23,7 +23,7 @@ Sistema local de automação de conversas no WhatsApp para prospecção B2B e ve
 2. **NUNCA** agendar reunião sozinho. Apenas notificar o usuário (R-025).
 3. **NUNCA** enviar mídia (imagem, PDF, áudio, vídeo). Apenas texto e links (R-037).
 4. **NUNCA** contornar opt-out. Pedido de opt-out = bloqueio permanente (R-024).
-5. **NUNCA** se identificar como IA/bot espontaneamente. Se o lead perguntar, silêncio total + handoff (R-057).
+5. **NUNCA** fingir ser humano. Não há apresentação na primeira mensagem; se o lead perguntar, confirma + handoff; "PESSOA" = handoff (R-055..R-057, AR-006, revisado em 22/12/2026).
 6. **NUNCA** responder fora da janela permitida (dias úteis, 7h–17h) (R-058).
 7. **NUNCA** ultrapassar 20–30 mensagens/dia no número dedicado (R-023).
 8. **NUNCA** processar mídia recebida. Apenas registrar e acionar handoff (R-038).
@@ -77,7 +77,7 @@ Reiniciar o serviço exige **PowerShell elevado** (Administrador). `Restart-Serv
 
 Sistema local (Windows) de automação de conversas no WhatsApp para prospecção B2B e venda de serviços digitais (sites, sistemas, automações, tudo que envolva programação). O fluxo é: o Admin envia a primeira mensagem manualmente ao lead → o sistema assume a conversa → uma API externa de LLM conduz a conversa de forma consultiva e humanizada → follow-ups programados disparam enquanto não há resposta → e nos momentos críticos (preço, agendamento, opt-out, irritação, dúvida complexa) o sistema faz handoff humano com notificação local e entra em silêncio total. O MVP é operado por uma única pessoa (o Admin) em um único número dedicado, com dados em PostgreSQL local.
 
-**Core Value:** Quando o bot assume uma conversa, ele conduz com naturalidade suficiente para gerar reuniões agendadas sem nunca cruzar uma fronteira proibida (negociar preço, agendar sozinho, enviar mídia, contornar opt-out, revelar automação) — e para no instante exato em que o humano precisa assumir.
+**Core Value:** Quando o bot assume uma conversa, ele conduz com naturalidade suficiente para gerar reuniões agendadas sem nunca cruzar uma fronteira proibida (negociar preço, agendar sozinho, enviar mídia, contornar opt-out, fingir ser humano) — e para no instante exato em que o humano precisa assumir.
 
 ### Constraints
 

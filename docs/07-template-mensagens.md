@@ -15,7 +15,7 @@
 | NUNCA mencionar preço, valor, desconto ou condição comercial | AR-001, AR-002 |
 | NUNCA sugerir horário, data ou agendamento | AR-003 |
 | NUNCA enviar mídia (imagem, PDF, áudio, vídeo) | AR-004 |
-| NUNCA se identificar como IA/bot/assistente virtual | AR-006, R-055 |
+| NUNCA fingir ser humano nem negar a automação (se perguntado, confirma que é assistente automático) | AR-006, R-055 |
 | NUNCA insistir após opt-out | AR-005 |
 | NUNCA tratar pedido de preço como objeção comum | AR-012 |
 | SEMPRE quebrar mensagens longas em mensagens curtas | R-067 |
@@ -69,7 +69,8 @@ Faz sentido conversarmos rapidamente?
 
 ## 2. Assunção do bot — primeira resposta **[IA]**
 
-> Quando o lead responde, a IA assume. O tom deve ser natural, como continuação da sua voz (R-055).
+> Quando o lead responde, a IA assume. O tom deve ser natural e consultivo. A IA nunca afirma ser humana; se o lead
+> perguntar se é robô, vale a seção 7.3.
 
 ### 2.1. Lead responde positivamente
 
@@ -361,12 +362,22 @@ Um instante.
 Ótimo! Vou verificar minha agenda e já te retorno com opções.
 ```
 
-### 7.3. Suspeita de automação **[SILÊNCIO TOTAL]**
+### 7.3. Suspeita de automação **[CONFIRMAÇÃO + HANDOFF]** *(revisado em 22/12/2026)*
+
+O assistente não se apresenta por conta própria na primeira mensagem (decisão do Admin).
 
 **Lead:** "Você é um robô?"
 
-**A IA NÃO envia NADA. Silêncio total (R-057, AR-010).**
-→ Handoff prioritário. Você assume como humano.
+```
+Sim, sou um assistente automático do Maicon. Já avisei o Maicon, e ele continua a conversa com você por aqui.
+```
+
+→ Handoff prioritário. Depois da confirmação, silêncio total até você assumir (R-057, AR-010).
+
+**Lead:** "PESSOA" → handoff imediato, sem mensagem.
+
+O nome vem de `OPERATOR_NAME`. Sem ele: "Sim, sou um assistente automático. Já avisei a equipe, e uma pessoa
+continua a conversa com você por aqui".
 
 ### 7.4. Irritação / ameaça **[SILÊNCIO TOTAL]**
 

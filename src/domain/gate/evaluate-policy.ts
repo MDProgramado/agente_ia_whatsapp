@@ -25,7 +25,7 @@
  *   → ar012_preco_como_objecao               passo 6c
  *   → ar003_agendamento                      passo 7
  *   → ar004_midia_saida                      passo 8
- *   → ar006_revelacao_automacao              passo 9
+ *   → ar006_fingir_humano              passo 9
  *   → ar007_fora_da_janela                   passo 10
  *   → ar008_limite_diario                    passo 11
  *   → send
@@ -55,7 +55,7 @@ export const GUARD_ORDER: readonly GateReason[] = [
 	"ar012_preco_como_objecao",
 	"ar003_agendamento",
 	"ar004_midia_saida",
-	"ar006_revelacao_automacao",
+	"ar006_fingir_humano",
 	"ar007_fora_da_janela",
 	"ar008_limite_diario",
 ] as const;
