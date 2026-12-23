@@ -454,12 +454,7 @@ const RAIZ_REPO = fileURLToPath(new URL("..", import.meta.url));
 
 /** Caminho do artefato do veredito (versionável, em `docs/operacao/`). */
 export const caminhoVeredito = (): string =>
-	join(
-		RAIZ_REPO,
-		"docs",
-		"operacao",
-		"bake-off-resultado.json",
-	);
+	join(RAIZ_REPO, "docs", "operacao", "bake-off-resultado.json");
 
 const executadoDiretamente = (): boolean => {
 	const alvo = process.argv[1];
