@@ -131,16 +131,7 @@ testada, e registrada neste ADR.
 
 ## Referências
 
-- `.planning/phases/01-funda-o-canal-e-gate-de-envio/01-PATTERNS.md` §2.1 (P2) — pin exato de canal
-  e a regra de que a decisão de versão fica confinada ao adaptador.
-- `.planning/phases/01-funda-o-canal-e-gate-de-envio/01-RESEARCH.md` §Fontes — dados do registro
-  npm, GitHub e das tags verificadas.
-- `.planning/research/PITFALLS.md` §10 — "npm i baileys instala release candidate". Contém a
-  contradição explícita entre o `STACK.md` original e a Functionalidade, já reconciliada por este ADR.
-- `.planning/research/PITFALLS.md` §1 (Reach-out Timelock / erro 463) e §2 (número inexistente) —
-  por que 463 e quota são requisito, não otimização.
-- `.planning/phases/01-funda-o-canal-e-gate-de-envio/01-CONTEXT.md` D-02 — decisão de fixar versão
-  exata, sem `^`/`~`/`latest`.
-- `AGENTS.md` §Technology Stack — o bloco foi corrigido para refletir esta decisão; a nota de pin
-  no topo do bloco prevalece sobre qualquer texto residual.
+- Pesquisa de padrões, fontes e armadilhas do Baileys (release candidate no `npm i`, erro 463, número
+  inexistente): registro de planejamento local do GSD, fora do repositório.
+- `docs/operacao/diagnostico-canal-p007.md` — diagnóstico do pareamento e do P-007 com esta versão.
 - `GHSA-qvv5-jq5g-4cgg` — falha de segurança corrigida em `7.0.0-rc12`.

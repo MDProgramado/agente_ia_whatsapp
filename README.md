@@ -162,5 +162,5 @@ npm run backup -- -Verify
 
 - **Licença:** Privada / Proprietária. Uso restrito e pessoal.
 - **Contribuições:** Este repositório é um projeto pessoal de uso operacional único e não aceita Pull Requests externos.
-- **Documentação de Engenharia:** Consulte as pastas `docs/` e `.planning/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs). O AR-006 e as regras R-055 a R-057 foram revisados em 22/12/2026: o assistente não age mais como humano e confirma que é automático quando perguntado.
+- **Documentação de Engenharia:** Consulte a pasta `docs/` para ler as regras de negócio completas (R-001 a R-067), os anti-requisitos (AR-001 a AR-012) e os Registros de Decisão de Arquitetura (ADRs). O AR-006 e as regras R-055 a R-057 foram revisados em 22/12/2026: o assistente não age mais como humano e confirma que é automático quando perguntado.
 
