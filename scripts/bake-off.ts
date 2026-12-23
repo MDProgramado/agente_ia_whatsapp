@@ -452,13 +452,12 @@ export const formatarVeredito = (v: VereditoBakeOff): string[] => {
 
 const RAIZ_REPO = fileURLToPath(new URL("..", import.meta.url));
 
-/** Caminho do artefato do veredito (ao lado do relatório de shadow, na fase). */
+/** Caminho do artefato do veredito (versionável, em `docs/operacao/`). */
 export const caminhoVeredito = (): string =>
 	join(
 		RAIZ_REPO,
-		".planning",
-		"phases",
-		"02-ia-handoff-e-shadow-mode",
+		"docs",
+		"operacao",
 		"bake-off-resultado.json",
 	);
 

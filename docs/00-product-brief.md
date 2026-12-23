@@ -172,7 +172,3 @@ Se os critérios forem atingidos, o piloto avança para:
 
 - `docs/01-requisitos-funcionais.md` — R-001 a R-067
 - `docs/10-anti-requisitos.md` — AR-001 a AR-012
-- `.planning/PROJECT.md` — visão GSD
-- `.planning/REQUIREMENTS.md` — 60 REQ-IDs v1
-- `.planning/ROADMAP.md` — 4 fases
-- `.planning/research/` — STACK, FEATURES, ARCHITECTURE, PITFALLS, SUMMARY

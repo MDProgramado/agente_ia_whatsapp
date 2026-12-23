@@ -405,5 +405,4 @@ export interface ShadowModeSettings {
 - `docs/08-adr/002-ia-externa.md` — ADR da IA
 - `docs/08-adr/004-gate-invariantes.md` — ADR do gate
 - `docs/10-anti-requisitos.md` — AR-001 a AR-012
-- `.planning/ROADMAP.md` — Fase 2 (GSD)
 - R-008, R-009, R-010, R-011, R-014, R-034, R-055
