@@ -323,6 +323,5 @@ type LeadNoteAuthorType = "admin" | "ia"; // rótulo textual no painel, nunca s�
 - `docs/01-requisitos-funcionais.md` — R-014, R-021, R-022, R-024, R-025, R-026, R-028
 - `docs/03-regras-de-negocio.md` — RN-054, RN-057..RN-062, RN-078..RN-085
 - `docs/06-wireframes.md` — wireframes do painel
-- `.planning/phases/03-cad-ncia-opera-o-e-painel/03-CONTEXT.md` — D-14..D-25
 - R-014, R-021, R-022, R-024, R-025, R-026, R-027, R-028, R-045, R-046, R-059,
   AR-003, AR-004, AR-005, AR-006, AR-010, AR-011, CRM-01, CRM-03, FLUP-06, FLUP-08

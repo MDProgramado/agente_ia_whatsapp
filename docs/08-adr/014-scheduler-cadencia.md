@@ -324,5 +324,4 @@ export const cadenciaEncerrada = (index: number, max: number): boolean => index 
 - `docs/01-requisitos-funcionais.md` — R-003, R-004, R-005, R-006, R-007, R-058
 - `docs/07-template-mensagens.md` — Seção 6 (follow-up)
 - `docs/04-arquitetura.md` — Seção 10 (scheduler)
-- `.planning/phases/03-cad-ncia-opera-o-e-painel/03-CONTEXT.md` — D-01..D-13
 - R-003, R-004, R-005, R-006, R-007, R-023, R-058, R-067, AR-005, AR-007, AR-008, AR-010

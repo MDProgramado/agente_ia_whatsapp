@@ -205,5 +205,4 @@ Se a Fase 1 falhar por banimento antes de atingir os critérios:
 - `docs/04-arquitetura.md` — camadas e adapter
 - `docs/09-criterios-de-aceitacao.md` — AC-024 (migração)
 - `docs/10-anti-requisitos.md` — AR-007, AR-008
-- `.planning/research/STACK.md` — pesquisa de stack (GSD)
 - R-015, R-016, R-023, R-039, R-040, R-059, R-061, R-062

@@ -409,5 +409,4 @@ export interface GateSettings {
 - `docs/04-arquitetura.md` — seção 5 (gate de envio)
 - `docs/09-criterios-de-aceitacao.md` — AC-021
 - `docs/03-regras-de-negocio.md` — RN-039 a RN-044
-- `.planning/ROADMAP.md` — Fase 1 (GSD)
 - AR-001 a AR-012
