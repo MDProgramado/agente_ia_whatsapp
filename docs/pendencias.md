@@ -129,7 +129,7 @@ do número dedicado); **não** bloqueia 01-04/01-05, que não dependem de canal 
 2026-10-09). Registrado para não se perder o lastro técnico do diagnóstico.
 
 **Origem:** Task 3 do plano 01-03, 2026-10-08/09. Diagnóstico completo em
-`.planning/phases/01-funda-o-canal-e-gate-de-envio/01-03-DIAG.md`.
+`docs/operacao/diagnostico-canal-p007.md`.
 
 **Sintoma:** o Baileys gera o par de 8 dígitos em `C:\whatsapp_prospecao\logs\qr.txt`, mas ao
 digitá-lo no celular (Aparelhos conectados → Conectar com número de telefone) a tela mostra
@@ -193,7 +193,7 @@ bloqueio conhecido do rc14 até a prova ao vivo; nenhum fork foi adotado. Bloque
 (pareamento do número dedicado) mas **não bloqueia a Fase 3**
 (ROADMAP: "em caso de insucesso dos 2 experimentos, seguir para Fase 3"). É o **próximo
 bloqueio**, revelado depois de corrigir a corrida do P-004 — o boot agora chega a `channel_ready`.
-Diagnóstico em `.planning/phases/01-funda-o-canal-e-gate-de-envio/01-03-DIAG.md` (§T6 e §Resultado).
+Diagnóstico em `docs/operacao/diagnostico-canal-p007.md` (§T6 e §Resultado).
 
 **Numeração:** referido como **T6** no DIAG; registrado aqui como **P-007** porque P-005 (app_users)
 e P-006 (handoff) já existem neste arquivo.
@@ -297,7 +297,7 @@ atual**; desfecho **ADR-002** (avaliação futura de fork, revalidando WHS-04/LE
 
 ### Backport oficial do PR #2872 aplicado (2026-11-25)
 
-O spike `.planning/spikes/001-pr2872-backport/` comparou três caminhos e o usuário escolheu o backport:
+Um spike (registro de planejamento, fora do repositório) comparou três caminhos e o usuário escolheu o backport:
 
 | Caminho | Veredito |
 |---|---|
@@ -322,7 +322,7 @@ Nenhum código de pareamento, credencial ou auth folder foi versionado.
 
 **Status:** Resolvido. Encontrado na verificação de fase (2026-10-13, gap #1) e correto no mesmo dia.
 
-**Origem:** `.planning/phases/01-funda-o-canal-e-gate-de-envio/VERIFICATION.md` (gap #1).
+**Origem:** verificação da Fase 1 (gap #1).
 
 **Sintoma:** o must_have do plano 01-02 é "um único usuário administrador existe como **linha** em
 `app_users` (EQUP-01/R-027)". A tabela existe com o DDL correto (migration `0003_phase01_02_tabelas.sql`),
@@ -353,7 +353,7 @@ Fase 2) cumpriu exatamente o que este item pedia. O `HandoffService` (`src/appli
 `resolveNextState` — a FSM decide o `state`). A truth do must_have do 01-05 (NFRQ-04/AR-010) é observável:
 o **escritor** que faltava existe e a guarda `ar010_handoff_ativo` lê sinal real.
 
-**Origem:** `.planning/phases/01-funda-o-canal-e-gate-de-envio/VERIFICATION.md` (gap #2) — truth do must_have
+**Origem:** verificação da Fase 1 (gap #2) — truth do must_have
 do plano 01-05 (NFRQ-04/AR-010).
 
 **Sintoma:** a verdade de plano "uma notificação de handoff para imediatamente o envio — o `inbound-handler`
@@ -379,8 +379,8 @@ prova nos testes do 02-02 (idempotência via `FOR UPDATE`, notificação fora da
 
 **Status:** Resolvido em 2026-10-21 (plano 03-08, Task 2 — reconciliação D-26).
 
-**Origem:** `.planning/research/FEATURES.md` §8 ("R-058 é citado no anti-requisito AR-007 mas não
-existe no doc de requisitos") e `.planning/research/SUMMARY.md` ("Defeitos de doc"). Decisões de
+**Origem:** pesquisa de funcionalidades §8 ("R-058 é citado no anti-requisito AR-007 mas não
+existe no doc de requisitos") e resumo da pesquisa ("Defeitos de doc"). Decisões de
 fase: `03-CONTEXT.md` (D-11, D-26).
 
 **Sintoma:** três defeitos de texto nos documentos canônicos:
@@ -427,12 +427,12 @@ Resultados atestados por **humano** (e não por teste automatizado), com data e 
 ## Auditoria 27/11 — dados pessoais versionados (item 8) ✅ SANADO NO WORKTREE (2026-11-27)
 
 Os telefones reais, o LID, o nome/e-mail do encarregado e os caminhos de usuário que existiam
-neste arquivo foram substituídos por valores fictícios em `tests/`, `docs/` e `.planning/`
+neste arquivo foram substituídos por valores fictícios em `tests/`, `docs/` e no planejamento
 (telefones `+5511900000001`/`+5511900000002`, LID `999000000000001`, `Administrador Ficticio`,
 `encarregado@example.com`, `C:/USUARIO/...`).
 
 O mapa real→fictício (com os valores originais) está **fora do Git**, em
-`.planning/local/replace-map.txt` — a pasta `.planning/local/` é ignorada pelo `.gitignore`.
+`.planning/local/replace-map.txt` — a pasta `.planning/` é ignorada pelo `.gitignore`.
 Nunca copie esse mapa para um arquivo versionado nem para um commit.
 
 O histórico do git **não** foi reescrito. Commits que ainda contêm os valores reais, confirmados
@@ -457,7 +457,7 @@ git filter-repo --force --replace-text "$PWD\replace-text.txt"
 ## Auditoria 27/11b — revisão do merge `3380f3b` (6 itens) ✅ FECHADA (2026-11-27)
 
 Quick task `261127-001`, branch `fix/auditoria-27-11b`. Cada item com teste vermelho antes da
-correção. Plano e decisões em `.planning/quick/261127-001-auditoria-27-11b/`.
+correção. Plano e decisões no planejamento local (fora do repositório).
 
 | # | Sev. | Item | Commit |
 |---|---|---|---|

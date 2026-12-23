@@ -135,8 +135,8 @@ contando para as métricas de taxa de qualificação (R-062), sem identificar ni
 
 Consequência prática, dita sem rodeio: **hoje a anonimização preserva o número do titular.** O
 que sai é nome, endereço, JID e LID, e o `opt_out` impede qualquer novo contato. A eliminação
-de verdade depende da migration do `CHECK` E.164 — registrada em `docs/pendencias.md` e em
-`.planning/STATE.md` como pendência aberta, não como coisa feita.
+de verdade depende da migration do `CHECK` E.164 — registrada em `docs/pendencias.md`
+como pendência aberta, não como coisa feita.
 
 ### 3.5 Eliminação — "apaguem tudo sobre mim"
 

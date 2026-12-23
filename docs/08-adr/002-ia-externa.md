@@ -267,4 +267,3 @@ export interface IASettings {
 - `docs/10-anti-requisitos.md` — AR-001 a AR-012
 - `docs/09-criterios-de-aceitacao.md` — AC-007, AC-014, AC-021
 - R-008, R-009, R-010, R-011, R-041, R-042, R-051, R-052, R-055
-- `.planning/research/STACK.md` — pesquisa de stack (GSD)

@@ -864,4 +864,3 @@ Os 12 AR são garantidos por **três camadas**:
 - `docs/08-adr/004-gate-invariantes.md` — ADR do gate
 - `docs/08-adr/012-prompt-persona.md` — ADR do prompt
 - `docs/08-adr/013-lgpd-legitimo-interesse.md` — ADR da LGPD
-- `.planning/ROADMAP.md` — Fase 1 (property tests)
