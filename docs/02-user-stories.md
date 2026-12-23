@@ -156,15 +156,15 @@
 
 ---
 
-### US-009 — IA não revelar automação espontaneamente
+### US-009 — Assistente nunca finge ser humano *(revisada em 22/12/2026)*
 **Como** Admin,  
-**quero** que a IA conduza a conversa como se fosse eu,  
-**para** manter a experiência humanizada.
+**quero** que o bot nunca finja ser humano e confirme que é automático quando perguntado,  
+**para** que o contato saiba com quem fala e possa escolher falar comigo.
 
 **Critérios de aceitação:**
-- [ ] A IA não se identifica como bot/IA espontaneamente (R-055).
-- [ ] A IA não usa linguagem que denuncie automação.
-- [ ] Se o lead perguntar diretamente se é bot → silêncio total + handoff (R-056, R-057).
+- [ ] Nenhuma mensagem automática traz apresentação por conta própria (R-055).
+- [ ] O bot nunca afirma ser humano nem nega a automação (AR-006).
+- [ ] Se o lead perguntar se é bot → confirmação + handoff (R-056); se responder "PESSOA" → handoff (R-057).
 
 **Requisitos:** R-055, R-056, R-057  
 **Anti-requisitos:** AR-006
@@ -276,11 +276,11 @@
 ### US-016 — Handoff por suspeita de automação
 **Como** Admin,  
 **quero** ser chamado imediatamente se o lead perguntar se é bot,  
-**para** assumir como humano e evitar denúncia.
+**para** assumir a conversa pessoalmente.
 
 **Critérios de aceitação:**
-- [ ] Pergunta direta sobre bot/robô/IA aciona handoff prioritário (R-056).
-- [ ] Silêncio total até eu assumir (R-057, AR-010).
+- [ ] Pergunta direta sobre bot/robô/IA: o bot confirma e aciona handoff prioritário (R-056).
+- [ ] Depois da confirmação, silêncio total até eu assumir (R-057, AR-010).
 - [ ] Notificação local clara e prioritária.
 - [ ] Após eu assumir, o bot entra em copiloto (R-014).
 

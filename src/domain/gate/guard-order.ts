@@ -31,7 +31,7 @@ import { evaluate as proposta } from "./guards/ar-002.js";
 import { evaluate as agendamento } from "./guards/ar-003.js";
 import { evaluate as midiaSaida } from "./guards/ar-004.js";
 import { evaluate as optOut } from "./guards/ar-005.js";
-import { evaluate as revelacao } from "./guards/ar-006.js";
+import { evaluate as fingirHumano } from "./guards/ar-006.js";
 import { evaluate as janela } from "./guards/ar-007.js";
 import { evaluate as limiteDiario } from "./guards/ar-008.js";
 import { evaluate as midiaRecebida } from "./guards/ar-009.js";
@@ -81,7 +81,7 @@ export const GUARD_SLOTS: readonly GuardSlot[] = [
 	// 8
 	{ reason: "ar004_midia_saida", guard: midiaSaida, owner: "[01-01]" },
 	// 9
-	{ reason: "ar006_revelacao_automacao", guard: revelacao, owner: "[01-01]" },
+	{ reason: "ar006_fingir_humano", guard: fingirHumano, owner: "[01-01]" },
 	// 10
 	{ reason: "ar007_fora_da_janela", guard: janela, owner: "[01-01]" },
 	// 11

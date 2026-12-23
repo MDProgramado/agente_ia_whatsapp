@@ -28,6 +28,7 @@ import {
 } from "../../src/application/humanize.js";
 import { enqueue } from "../../src/application/outbox.js";
 import { env } from "../../src/config/env.js";
+import { textoConfirmacao } from "../../src/domain/assistant-disclosure.js";
 import type { ChannelPort } from "../../src/domain/ports/ChannelPort.js";
 import {
 	closeDb,
@@ -380,6 +381,49 @@ describe("dispatch — falha em um pedaco (R-067)", () => {
 			// O envio acontece fora da transação: o pedaço que chegou ao WhatsApp
 			// fica registrado, e o job é fechado como failed sem retentativa.
 			expect(gravadas).toHaveLength(1);
+		});
+	});
+});
+
+describe("dispatch — confirmação do AR-006 depois do handoff", () => {
+	it("a confirmação oficial sai com o handoff ativo; outro texto continua bloqueado", async () => {
+		await emTransacaoRevertida(async (tx) => {
+			await tx.execute(sql`
+				DELETE FROM daily_counters WHERE day = ${DIA} AND kind = 'sent'
+			`);
+			const contaId = await inserirConta(tx);
+			const leadId = await inserirLead(tx, `+55${Date.now() % 10_000_000_000}`);
+			const conversaId = await inserirConversa(tx, leadId, contaId);
+			await tx.execute(sql`
+				UPDATE conversations
+				SET handoff_active = true, engagement_mode = 'awaiting_human'
+				WHERE id = ${conversaId}
+			`);
+			const enviados: EnvioFake[] = [];
+			const enviar = (text: string) =>
+				dispatch(
+					{
+						db: tx,
+						channel: criarFakeChannel(new Map(), enviados),
+						ctx: CTX,
+						humanizer: HUMANO_RAPIDO,
+					},
+					{
+						conversationId: conversaId,
+						text,
+						now: DENTRO_DA_JANELA,
+						idempotencyKey: `ar006-${randomUUID()}`,
+						origin: "bot",
+					},
+				);
+
+			const confirmacao = textoConfirmacao("Maicon");
+			expect((await enviar(confirmacao)).action).toBe("sent");
+			expect(await enviar("Oi, Ana! Tudo certo?")).toMatchObject({
+				action: "blocked",
+				reason: "ar010_handoff_ativo",
+			});
+			expect(enviados.map((e) => e.text)).toEqual([confirmacao]);
 		});
 	});
 });

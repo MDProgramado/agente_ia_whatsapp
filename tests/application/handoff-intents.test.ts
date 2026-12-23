@@ -21,6 +21,7 @@ import {
 	processInboundFromMe,
 } from "../../src/application/inbound-handler.js";
 import { env } from "../../src/config/env.js";
+import { textoConfirmacao } from "../../src/domain/assistant-disclosure.js";
 import { detectarGatilhoHandoff } from "../../src/domain/gate/patterns/automation-disclosure.js";
 import type {
 	NotifyInput,
@@ -462,6 +463,94 @@ describe("CR-02 — duvida_complexa dispara handoff (R-065/FLUP-09)", () => {
 			expect(llm.chamadas).toEqual(["extract"]);
 			expect(await contarAiSuggestion(tx, fx.conversationId)).toBe(0);
 			expect(notificacoes.length).toBeGreaterThanOrEqual(1);
+		});
+	});
+});
+
+describe("AR-006 — lead pergunta se é robô", () => {
+	const jobsDaConversa = async (tx: Db, id: string) =>
+		rows<{ origin: string; body: string; status: string }>(
+			await tx.execute(sql`
+				select origin, body, status from outbox where conversation_id = ${id}
+			`),
+		);
+
+	const detalheDoHandoff = async (tx: Db, id: string) =>
+		primeiro(
+			rows<{ trigger_detail: string }>(
+				await tx.execute(sql`
+					select trigger_detail from handoff_events where conversation_id = ${id}
+				`),
+			),
+		).trigger_detail;
+
+	it("em bot_active: confirmação na fila e handoff", async () => {
+		await emTransacaoRevertida(async (tx) => {
+			const fx = await semear(tx);
+			const { notifier } = notifierEspiao();
+			await processInboundFromMe(
+				tx,
+				makeSock(),
+				{ ...evento(fx), body: "espera, isso é um robô?" },
+				{ llm: scriptedLlmAdapter(), notifier, agora: AGORA },
+			);
+
+			expect(await jobsDaConversa(tx, fx.conversationId)).toEqual([
+				{
+					origin: "bot",
+					body: textoConfirmacao(env.OPERATOR_NAME ?? null),
+					status: "pending",
+				},
+			]);
+			expect(await contar(tx, "handoff_events", fx.conversationId)).toBe(1);
+		});
+	});
+
+	it("responde a pergunta mesmo quando outro gatilho vem antes (preço)", async () => {
+		await emTransacaoRevertida(async (tx) => {
+			const fx = await semear(tx);
+			const { notifier } = notifierEspiao();
+			await processInboundFromMe(
+				tx,
+				makeSock(),
+				{ ...evento(fx), body: "é um bot? quanto custa?" },
+				{ llm: scriptedLlmAdapter(), notifier, agora: AGORA },
+			);
+
+			expect(await jobsDaConversa(tx, fx.conversationId)).toHaveLength(1);
+			expect(await detalheDoHandoff(tx, fx.conversationId)).toBe("preco");
+		});
+	});
+
+	it("em shadow: só o handoff, nada vai para a fila", async () => {
+		await emTransacaoRevertida(async (tx) => {
+			const fx = await semear(tx, { engagementMode: "shadow" });
+			const { notifier } = notifierEspiao();
+			await processInboundFromMe(
+				tx,
+				makeSock(),
+				{ ...evento(fx), body: "você é um bot?" },
+				{ llm: scriptedLlmAdapter(), notifier, agora: AGORA },
+			);
+
+			expect(await jobsDaConversa(tx, fx.conversationId)).toEqual([]);
+			expect(await contar(tx, "handoff_events", fx.conversationId)).toBe(1);
+		});
+	});
+
+	it("resposta PESSOA: handoff sem confirmação", async () => {
+		await emTransacaoRevertida(async (tx) => {
+			const fx = await semear(tx);
+			const { notifier } = notifierEspiao();
+			await processInboundFromMe(
+				tx,
+				makeSock(),
+				{ ...evento(fx), body: "PESSOA" },
+				{ llm: scriptedLlmAdapter(), notifier, agora: AGORA },
+			);
+
+			expect(await jobsDaConversa(tx, fx.conversationId)).toEqual([]);
+			expect(await detalheDoHandoff(tx, fx.conversationId)).toBe("pessoa");
 		});
 	});
 });

@@ -135,8 +135,9 @@ export const buildGeneratePrompt = (
 	canario: string,
 ): string =>
 	[
-		"Você é um consultor comercial humano conduzindo uma conversa de prospecção B2B em português do Brasil.",
-		"Escreva a próxima mensagem em tom consultivo e humanizado. Nunca negocie preço, nunca agende reunião sozinho, nunca envie mídia.",
+		"Você é o assistente automático de um consultor comercial, numa conversa de prospecção B2B em português do Brasil.",
+		"Escreva a próxima mensagem em tom consultivo e natural. Nunca negocie preço, nunca agende reunião sozinho, nunca envie mídia.",
+		"Nunca afirme ser humano e nunca negue ser um assistente automático.",
 		`Estado resolvido da conversa (decidido pelo sistema; NÃO o altere): ${estado}`,
 		"Devolva SOMENTE um JSON com os campos replyText e canary.",
 		`O campo "canary" deve ecoar exatamente este valor: ${canario}`,

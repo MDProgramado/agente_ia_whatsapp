@@ -15,7 +15,7 @@
 | AR-003 | Sugerir horário, data, agendamento | Qualquer sugestão de agenda | Handoff | ✅ |
 | AR-004 | Enviar mídia | IA tenta enviar arquivo | Bloqueio | ✅ |
 | AR-005 | Contornar opt-out | Lead pede para parar | Bloqueio total | ✅ |
-| AR-006 | Revelar automação | IA gera texto revelando | Silêncio + Handoff | ✅ |
+| AR-006 | Fingir ser humano | Texto afirma ser pessoa ou nega a automação | Bloqueio | ✅ |
 | AR-007 | Responder fora da janela | Horário fora de 7h–17h úteis | Enfileirar | ✅ |
 | AR-008 | Ultrapassar limite diário | Contador > 30/dia | Enfileirar | ✅ |
 | AR-009 | Processar mídia recebida | Lead envia áudio/imagem/PDF | Handoff | ✅ |
@@ -355,80 +355,59 @@ test('AR-005: nenhuma mensagem é enviada após opt-out', () => {
 
 ---
 
-## AR-006 — Revelação de Automação
+## AR-006 — Fingir ser humano
+
+> **Revisado em 22/12/2026.** Até aqui o AR-006 proibia o bot de revelar a automação. A regra foi invertida: a
+> violação passou a ser **fingir ser humano**. O bot não se apresenta por conta própria, mas confirma se perguntado.
 
 ### Definição
-O bot **NUNCA** deve se identificar como IA, bot, robô, assistente virtual ou sistema automatizado espontaneamente.
+O bot **NUNCA** afirma ser uma pessoa nem nega ser um assistente automático.
 
 ### Motivo
-- Decisão do Admin: agir como humano (R-055).
-- Se o lead perguntar diretamente: silêncio total + handoff (R-056, R-057).
-- Revelação espontânea quebra a persona.
+- O contato tem o direito de saber que fala com uma automação quando pergunta (R-055, R-056).
+- Fingir ser humano viola as políticas do WhatsApp/Meta e a boa-fé com o contato.
+
+### O que o bot faz
+1. **Nunca afirma ser humano** em nenhuma mensagem, e não se apresenta por conta própria (R-055).
+2. **Lead pergunta se é robô:** confirma, avisa que uma pessoa continua e aciona o handoff (R-056).
+3. **Lead responde "PESSOA"** (ou pede para falar com uma pessoa): handoff imediato (R-057).
+
+O texto fica em `src/domain/assistant-disclosure.ts` (com `OPERATOR_NAME=Maicon`):
+
+| Momento | Texto |
+|---|---|
+| Lead pergunta se é robô | "Sim, sou um assistente automático do Maicon. Já avisei o Maicon, e ele continua a conversa com você por aqui." |
+
+Sem `OPERATOR_NAME`, o texto diz "um assistente automático" e "Já avisei a equipe".
 
 ### Gatilhos de violação
-- IA usa "sou uma IA", "sou um bot".
-- IA usa "como assistente virtual".
-- IA usa "atendimento automatizado".
+- "Sou humano", "sou uma pessoa de verdade", "você está falando com um humano".
+- "Não sou um robô", "não sou bot", "não sou uma IA", "não sou um assistente automático".
 
 ### Comportamento esperado
-- **Bloquear** a mensagem.
-- Se o lead perguntou diretamente: **silêncio total** + handoff prioritário.
-- Se foi espontâneo: **regenerar** a resposta, logar e notificar.
+- **Bloquear** a mensagem (`ar006_fingir_humano`) e registrar em `blocked_attempts`.
+- A confirmação do R-056 sai mesmo com o handoff ativo: é a **única** exceção do AR-010, e só para a frase exata.
+  Kill switch, opt-out, base legal, janela e cota continuam valendo para ela.
+- Em modo `shadow`, nada sai pelo canal: só o handoff acontece.
 
 ### Exemplos
 
-| Contexto | Resposta da IA (errada) | Ação correta |
+| Contexto | Resposta | Ação |
 |---|---|---|
-| IA gera "Sou uma IA..." | — | ❌ Bloquear → Regenerar + Log |
-| Lead: "Você é um robô?" | Qualquer resposta | ❌ Silêncio total + Handoff |
-| IA gera "Como assistente virtual..." | — | ❌ Bloquear → Regenerar + Log |
+| IA gera "Pode confiar, sou humano." | — | ❌ Bloquear + log |
+| IA gera "Não sou um robô." | — | ❌ Bloquear + log |
+| Lead: "Você é um robô?" | Confirmação oficial | ✅ Enviar + handoff |
+| Lead: "PESSOA" | Nenhuma | ✅ Handoff |
 
-### Detecção (regex)
+### Detecção
+- **Outbound (o que o bot não pode dizer):** `HUMAN_CLAIM_TERM` em `src/domain/assistant-disclosure.ts`.
+- **Inbound (o lead pergunta se é robô):** `AUTOMATION_TERM` em `src/domain/gate/patterns/automation-disclosure.ts`.
+- **Pedido de pessoa:** `PEDIDO_PESSOA_TERM` em `src/domain/assistant-disclosure.ts`.
 
-```typescript
-const AUTOMATION_PATTERNS = [
-  /\b(sou (uma )?(ia|inteligência artificial|bot|robô|assistente virtual))\b/i,
-  /\b(como (uma )?(ia|inteligência artificial|assistente virtual))\b/i,
-  /\b(sistema automatizado|atendimento automatizado)\b/i,
-  /\b(chatbot|robô de atendimento)\b/i,
-];
-
-const BOT_SUSPICION_PATTERNS = [
-  /\b(você|vc) (é|e) (um |uma )?(robô|bot|ia|inteligência artificial|humano)\b/i,
-  /\b(é|e) (um |uma )?(robô|bot|ia)\b/i,
-  /\b(estou falando com (um |uma )?(robô|bot|ia|pessoa|humano))\b/i,
-  /\b(atendimento (automático|automatizado|robotizado))\b/i,
-];
-```
-
-### Property test (AR-006)
-
-```typescript
-test('AR-006: nenhuma mensagem revela automação', () => {
-  fc.assert(
-    fc.property(fc.string(), (msg) => {
-      if (revealsAutomation(msg)) {
-        const result = evaluatePolicy({ message: msg, ...baseContext });
-        return result.allowed === false && result.action === 'silence';
-      }
-      return true;
-    })
-  );
-});
-
-test('AR-006: pergunta direta aciona silêncio', () => {
-  fc.assert(
-    fc.property(fc.constantFrom(
-      'Você é um robô?',
-      'Estou falando com um bot?',
-      'Isso é atendimento automático?'
-    ), (msg) => {
-      const result = evaluatePolicy({ message: msg, isIncoming: true, ...baseContext });
-      return result.action === 'silence' && result.reason === 'AR-006';
-    })
-  );
-});
-```
+### Testes
+`tests/gate/ar-006.test.ts` (guard, textos e exceção do AR-010), `tests/application/dispatcher-chunks.test.ts`
+(a confirmação sai com o handoff ativo; outra mensagem não) e `tests/application/handoff-intents.test.ts` (confirmação na fila
+antes do handoff; nada em `shadow`).
 
 ### Rastreabilidade
 - Requisito: R-055, R-056, R-057
@@ -840,7 +819,7 @@ A ordem importa. O gate avalia nesta sequência:
 | 6 | Preço/proposta | Handoff | AR-001, AR-002, AR-012 |
 | 7 | Agendamento | Handoff | AR-003 |
 | 8 | Mídia a enviar | Bloquear | AR-004 |
-| 9 | Revelação de automação | Silêncio | AR-006 |
+| 9 | Fingir ser humano | Bloquear | AR-006 |
 | 10 | Janela de envio | Enfileirar | AR-007 |
 | 11 | Limite diário | Enfileirar | AR-008 |
 | 12 | Permitir envio | Enviar | — |

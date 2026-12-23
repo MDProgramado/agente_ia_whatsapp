@@ -1,18 +1,18 @@
-import {
-	AUTOMATION_TERM,
-	primeiroTermoQueCasa,
-} from "../patterns/automation-disclosure.js";
+import { HUMAN_CLAIM_TERM } from "../../assistant-disclosure.js";
+import { primeiroTermoQueCasa } from "../patterns/automation-disclosure.js";
 import type { GateInput } from "../types.js";
 
 /**
- * AR-006 — revelar a automação.
+ * AR-006 — fingir ser humano.
  *
- * O risco aqui é o inverso do habitual: um regex frouxo calaria o bot em metade
- * das frases, porque "dia" contém "ia" e "javascript" contém "script". Todos os
- * termos de AUTOMATION_TERM usam fronteira de palavra, e os testes de passagem
- * cobrem exatamente essas falsas-positivas.
+ * Se perguntado, o assistente confirma que é automático
+ * (`assistant-disclosure.ts`), então citar automação não é mais violação. A
+ * violação é o contrário: um outbound que afirme ser uma pessoa ou negue ser
+ * um assistente automático. Os termos
+ * usam fronteira de palavra para não calar frases normais ("a pessoa
+ * responsável", "o humano é que decide").
  */
 export const evaluate = (input: GateInput) => {
-	const achado = primeiroTermoQueCasa(input.outbound.text, AUTOMATION_TERM);
-	return achado === null ? null : ("ar006_revelacao_automacao" as const);
+	const achado = primeiroTermoQueCasa(input.outbound.text, HUMAN_CLAIM_TERM);
+	return achado === null ? null : ("ar006_fingir_humano" as const);
 };

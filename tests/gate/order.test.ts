@@ -54,8 +54,8 @@ const VIOL: Partial<Record<GateReason, Violacao>> = {
 	ar012_preco_como_objecao: { outbound: { text: "depois a gente negocia" } },
 	ar003_agendamento: { outbound: { text: "vamos agendar a reunião" } },
 	ar004_midia_saida: { outbound: { text: "te mando o pdf" } },
-	ar006_revelacao_automacao: {
-		outbound: { text: "sou um bot de atendimento" },
+	ar006_fingir_humano: {
+		outbound: { text: "pode ficar tranquilo, sou humano" },
 	},
 	ar007_fora_da_janela: { context: { now: FORA_DA_JANELA } },
 	ar008_limite_diario: {

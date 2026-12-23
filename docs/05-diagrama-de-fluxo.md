@@ -103,6 +103,7 @@
 │  • Automação pausada para aquele lead                                   │
 │  • Notificação local: som + pop-up (R-013)                              │
 │  • Silêncio total em: suspeita de bot (R-057), irritação/ameaça (R-066) │
+│    (suspeita de bot: só a confirmação "sou um assistente automático")   │
 │  • Sem mensagem até você assumir (AR-010)                               │
 └────────────────────────────────┬────────────────────────────────────────┘
                                  │
@@ -212,8 +213,8 @@
 │     → IA não sugere horários nem confirma datas                         │
 │                                                                         │
 │  3. SUSPEITA DE AUTOMAÇÃO (R-056, R-057, AR-006)                        │
-│     → Handoff prioritário                                               │
-│     → SILÊNCIO TOTAL até você assumir                                   │
+│     → Confirma: "sou um assistente automático" + handoff prioritário    │
+│     → Depois, SILÊNCIO TOTAL até você assumir                           │
 │                                                                         │
 │  4. IRRITAÇÃO OU AMEAÇA (R-065, R-066)                                  │
 │     → Handoff prioritário                                               │
